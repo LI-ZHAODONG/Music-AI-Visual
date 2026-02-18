@@ -1,4 +1,5 @@
 import Navbar from "@/components/Navbar";
+import GenerateForm from "@/components/GenerateForm";
 
 /* ─────────────────────────────────────────────────────────
    Data
@@ -98,13 +99,6 @@ const STEPS = [
   { num: "02", title: "Write Your Prompt", desc: "Describe the mood, motion style, and atmosphere you want" },
   { num: "03", title: "AI Generates", desc: "Pika AI crafts your unique music visual in seconds" },
   { num: "04", title: "Download & Share", desc: "Export and post directly to your social channels" },
-];
-
-const EXAMPLE_PROMPTS = [
-  "✦ Neon rain cityscape",
-  "✦ Ethereal forest glow",
-  "✦ Dark cosmic orbit",
-  "✦ Golden hour desert",
 ];
 
 const WAVE_HEIGHTS = [10, 16, 12, 20, 14, 18, 10];
@@ -269,69 +263,8 @@ export default function Home() {
             stunning short videos for your music — in seconds.
           </p>
 
-          {/* Prompt input bar */}
-          <div className="relative max-w-3xl mx-auto mb-5">
-            <div
-              className="glass input-glow flex items-center gap-2 p-1.5 rounded-2xl"
-              style={{ border: "1px solid rgba(255,255,255,0.08)" }}
-            >
-              {/* Icon */}
-              <div
-                className="flex-shrink-0 w-10 h-10 rounded-xl flex items-center justify-center"
-                style={{ background: "rgba(168,85,247,0.15)" }}
-              >
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#A855F7" strokeWidth="2" strokeLinecap="round">
-                  <path d="M9 18V5l12-2v13" />
-                  <circle cx="6" cy="18" r="3" />
-                  <circle cx="18" cy="16" r="3" />
-                </svg>
-              </div>
-
-              {/* Text input */}
-              <input
-                type="text"
-                placeholder="A cinematic music video with neon lights, slow motion rain, ethereal purple glow..."
-                className="flex-1 bg-transparent text-white placeholder-zinc-600 text-sm md:text-base outline-none py-3 pr-2"
-              />
-
-              {/* Upload */}
-              <button
-                className="flex-shrink-0 flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-zinc-400 hover:text-white text-sm transition-colors"
-                style={{
-                  background: "rgba(255,255,255,0.04)",
-                  border: "1px solid rgba(255,255,255,0.08)",
-                }}
-              >
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                  <polyline points="17 8 12 3 7 8" />
-                  <line x1="12" y1="3" x2="12" y2="15" />
-                </svg>
-                Upload
-              </button>
-
-              {/* Generate */}
-              <button
-                className="flex-shrink-0 px-6 py-2.5 rounded-xl text-white text-sm font-semibold glow-btn"
-                style={{ background: "linear-gradient(135deg,#7C3AED,#DB2777)" }}
-              >
-                Generate →
-              </button>
-            </div>
-          </div>
-
-          {/* Example prompt chips */}
-          <div className="flex flex-wrap gap-2 justify-center">
-            {EXAMPLE_PROMPTS.map((ex) => (
-              <button
-                key={ex}
-                className="px-3.5 py-1.5 rounded-full text-xs text-zinc-500 transition-all duration-200 hover:text-purple-300"
-                style={{ border: "1px solid rgba(255,255,255,0.07)" }}
-              >
-                {ex}
-              </button>
-            ))}
-          </div>
+          {/* Interactive generate form */}
+          <GenerateForm />
         </div>
 
         {/* Scroll hint */}
