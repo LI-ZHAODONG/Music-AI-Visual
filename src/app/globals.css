@@ -1,26 +1,183 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #07070A;
+  --foreground: #ffffff;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-sans: var(--font-geist);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist), sans-serif;
+  overflow-x: hidden;
 }
+
+/* ── Typography ── */
+.font-heading {
+  font-family: var(--font-syne), sans-serif;
+}
+
+/* ── Gradient text ── */
+.gradient-text {
+  background: linear-gradient(135deg, #A855F7 0%, #EC4899 55%, #F97316 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.gradient-text-cool {
+  background: linear-gradient(135deg, #22D3EE 0%, #A855F7 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ── Glass morphism ── */
+.glass {
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  transition: background 0.3s ease, border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.glass-card:hover {
+  background: rgba(168, 85, 247, 0.07);
+  border-color: rgba(168, 85, 247, 0.25);
+  transform: translateY(-5px);
+  box-shadow: 0 24px 64px rgba(168, 85, 247, 0.12);
+}
+
+/* ── Glow effects ── */
+.glow-btn {
+  transition: box-shadow 0.3s ease, transform 0.2s ease;
+}
+
+.glow-btn:hover {
+  box-shadow: 0 0 40px rgba(168, 85, 247, 0.55), 0 0 80px rgba(236, 72, 153, 0.25);
+  transform: translateY(-2px);
+}
+
+.input-glow:focus-within {
+  box-shadow: 0 0 0 1px rgba(168, 85, 247, 0.45), 0 0 32px rgba(168, 85, 247, 0.15);
+}
+
+/* ── Background grid ── */
+.grid-bg {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+/* ── Animations ── */
+@keyframes orb-pulse {
+  0%, 100% { opacity: 0.45; transform: scale(1); }
+  50%       { opacity: 0.75; transform: scale(1.1); }
+}
+
+@keyframes scroll-left {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+@keyframes waveform {
+  0%, 100% { transform: scaleY(0.3); }
+  50%       { transform: scaleY(1); }
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes shimmer {
+  0%   { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+.animate-orb    { animation: orb-pulse 5s ease-in-out infinite; }
+.animate-scroll { animation: scroll-left 48s linear infinite; }
+.animate-fade-up { animation: fade-up 0.9s ease-out forwards; }
+
+/* ── Waveform bars ── */
+.wave-bar {
+  display: inline-block;
+  width: 2px;
+  height: 20px;
+  border-radius: 9999px;
+  background: linear-gradient(to top, #A855F7, #EC4899);
+  transform-origin: bottom;
+  animation: waveform 1.5s ease-in-out infinite;
+}
+.wave-bar:nth-child(1) { animation-delay: 0.00s; }
+.wave-bar:nth-child(2) { animation-delay: 0.12s; }
+.wave-bar:nth-child(3) { animation-delay: 0.24s; }
+.wave-bar:nth-child(4) { animation-delay: 0.36s; }
+.wave-bar:nth-child(5) { animation-delay: 0.24s; }
+.wave-bar:nth-child(6) { animation-delay: 0.12s; }
+.wave-bar:nth-child(7) { animation-delay: 0.00s; }
+
+/* ── Video card ── */
+.video-card {
+  position: relative;
+  flex-shrink: 0;
+  width: 176px;
+  height: 296px;
+  border-radius: 20px;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+@media (min-width: 768px) {
+  .video-card {
+    width: 200px;
+    height: 336px;
+  }
+}
+
+.video-card .play-btn {
+  transition: transform 0.3s ease, background 0.3s ease;
+}
+
+.video-card:hover .play-btn {
+  transform: scale(1.12);
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.video-card .card-overlay {
+  transition: opacity 0.3s ease;
+}
+
+.video-card:hover .card-overlay {
+  opacity: 1;
+}
+
+/* ── Step connector line ── */
+.step-line {
+  background: linear-gradient(
+    to right,
+    transparent,
+    rgba(168, 85, 247, 0.4),
+    rgba(236, 72, 153, 0.4),
+    transparent
+  );
+}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #0f0f0f; }
+::-webkit-scrollbar-thumb { background: rgba(168, 85, 247, 0.3); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(168, 85, 247, 0.5); }
