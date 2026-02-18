@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useCallback } from "react";
+import { saveVideo } from "@/lib/gallery";
 
 type Status = "idle" | "uploading" | "queued" | "processing" | "done" | "error";
 
@@ -98,6 +99,8 @@ export default function GenerateForm() {
             clearInterval(pollRef.current!);
             setVideoUrl(pollData.videoUrl);
             setStatus("done");
+            // Auto-save to gallery
+            saveVideo({ videoUrl: pollData.videoUrl, prompt: prompt.trim() });
           } else if (pollData.status === "FAILED") {
             clearInterval(pollRef.current!);
             setError("Generation failed. Try a different prompt or image.");

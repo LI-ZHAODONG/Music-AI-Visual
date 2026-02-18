@@ -1,4 +1,11 @@
-const navLinks = ["Features", "Gallery", "Pricing", "Docs"];
+import Link from "next/link";
+
+const navLinks = [
+  { label: "Features", href: "/#features" },
+  { label: "Gallery", href: "/gallery" },
+  { label: "Pricing", href: "#" },
+  { label: "Docs", href: "#" },
+];
 
 export default function Navbar() {
   return (
@@ -8,7 +15,7 @@ export default function Navbar() {
         style={{ border: "1px solid rgba(255,255,255,0.07)" }}
       >
         {/* ── Logo ── */}
-        <div className="flex items-center gap-2.5">
+        <Link href="/" className="flex items-center gap-2.5">
           <div
             className="w-8 h-8 rounded-xl flex items-center justify-center"
             style={{
@@ -31,39 +38,45 @@ export default function Navbar() {
               <circle cx="18" cy="16" r="3" />
             </svg>
           </div>
-          <span
-            className="font-heading font-bold text-lg text-white tracking-tight"
-          >
+          <span className="font-heading font-bold text-lg text-white tracking-tight">
             VISIO
           </span>
-        </div>
+        </Link>
 
         {/* ── Nav links ── */}
         <div className="hidden md:flex items-center gap-8">
           {navLinks.map((link) => (
-            <a
-              key={link}
-              href="#"
+            <Link
+              key={link.label}
+              href={link.href}
               className="text-sm text-zinc-400 hover:text-white transition-colors duration-200"
             >
-              {link}
-            </a>
+              {link.label}
+            </Link>
           ))}
         </div>
 
         {/* ── Actions ── */}
         <div className="flex items-center gap-2">
-          <button className="text-sm text-zinc-400 hover:text-white transition-colors px-4 py-2 rounded-xl">
-            Log in
-          </button>
-          <button
-            className="px-4 py-2 rounded-xl text-white text-sm font-semibold glow-btn"
-            style={{
-              background: "linear-gradient(135deg, #7C3AED, #DB2777)",
-            }}
+          <Link
+            href="/gallery"
+            className="hidden sm:flex items-center gap-1.5 text-sm text-zinc-400 hover:text-white transition-colors px-4 py-2 rounded-xl"
           >
-            Start Free →
-          </button>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <rect x="3" y="3" width="7" height="7" rx="1" />
+              <rect x="14" y="3" width="7" height="7" rx="1" />
+              <rect x="3" y="14" width="7" height="7" rx="1" />
+              <rect x="14" y="14" width="7" height="7" rx="1" />
+            </svg>
+            My Gallery
+          </Link>
+          <Link
+            href="/"
+            className="px-4 py-2 rounded-xl text-white text-sm font-semibold glow-btn"
+            style={{ background: "linear-gradient(135deg, #7C3AED, #DB2777)" }}
+          >
+            Create →
+          </Link>
         </div>
       </div>
     </nav>
