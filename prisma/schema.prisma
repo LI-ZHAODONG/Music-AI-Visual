@@ -1,0 +1,17 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Video {
+  id        String   @id @default(cuid())
+  videoUrl  String
+  prompt    String
+  sessionId String
+  createdAt DateTime @default(now())
+
+  @@index([sessionId, createdAt(sort: Desc)])
+}

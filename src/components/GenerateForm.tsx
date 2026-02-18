@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useCallback } from "react";
-import { saveVideo } from "@/lib/gallery";
+import { getSessionId } from "@/lib/session";
 
 type Status = "idle" | "uploading" | "queued" | "processing" | "done" | "error";
 
@@ -99,8 +99,16 @@ export default function GenerateForm() {
             clearInterval(pollRef.current!);
             setVideoUrl(pollData.videoUrl);
             setStatus("done");
-            // Auto-save to gallery
-            saveVideo({ videoUrl: pollData.videoUrl, prompt: prompt.trim() });
+            // Auto-save to database
+            fetch("/api/videos", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                sessionId: getSessionId(),
+                videoUrl: pollData.videoUrl,
+                prompt: prompt.trim(),
+              }),
+            }).catch(() => {/* silent — video still shown even if save fails */});
           } else if (pollData.status === "FAILED") {
             clearInterval(pollRef.current!);
             setError("Generation failed. Try a different prompt or image.");

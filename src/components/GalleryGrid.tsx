@@ -2,7 +2,14 @@
 
 import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
-import { getVideos, deleteVideo, type VideoEntry } from "@/lib/gallery";
+import { getSessionId } from "@/lib/session";
+
+interface VideoEntry {
+  id: string;
+  videoUrl: string;
+  prompt: string;
+  createdAt: string;
+}
 
 function formatDate(iso: string) {
   return new Intl.DateTimeFormat("en-US", {
@@ -23,14 +30,26 @@ function VideoCard({
   onDelete: (id: string) => void;
 }) {
   const [confirming, setConfirming] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
-  const handleDelete = () => {
+  const handleDelete = async () => {
     if (!confirming) {
       setConfirming(true);
       setTimeout(() => setConfirming(false), 3000);
       return;
     }
-    onDelete(entry.id);
+    setDeleting(true);
+    try {
+      await fetch(`/api/videos/${entry.id}`, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sessionId: getSessionId() }),
+      });
+      onDelete(entry.id);
+    } catch {
+      setDeleting(false);
+      setConfirming(false);
+    }
   };
 
   return (
@@ -52,15 +71,11 @@ function VideoCard({
 
       {/* Card footer */}
       <div className="p-4 flex flex-col gap-3 flex-1">
-        {/* Prompt */}
         <p className="text-white text-sm leading-snug line-clamp-2 flex-1">
           {entry.prompt}
         </p>
-
-        {/* Date */}
         <p className="text-zinc-600 text-xs">{formatDate(entry.createdAt)}</p>
 
-        {/* Actions */}
         <div className="flex items-center gap-2 pt-1">
           <a
             href={entry.videoUrl}
@@ -78,17 +93,39 @@ function VideoCard({
           </a>
           <button
             onClick={handleDelete}
+            disabled={deleting}
             className="px-3 py-2 rounded-xl text-xs font-medium transition-all duration-200"
             style={{
               background: confirming ? "rgba(239,68,68,0.15)" : "rgba(255,255,255,0.04)",
               border: `1px solid ${confirming ? "rgba(239,68,68,0.35)" : "rgba(255,255,255,0.08)"}`,
               color: confirming ? "#F87171" : "#52525B",
+              opacity: deleting ? 0.5 : 1,
             }}
           >
-            {confirming ? "Confirm?" : "Delete"}
+            {deleting ? "..." : confirming ? "Confirm?" : "Delete"}
           </button>
         </div>
       </div>
+    </div>
+  );
+}
+
+/* ── Loading skeleton ── */
+function Skeleton() {
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      {[1, 2, 3].map((i) => (
+        <div
+          key={i}
+          className="rounded-2xl"
+          style={{
+            background: "rgba(255,255,255,0.03)",
+            border: "1px solid rgba(255,255,255,0.06)",
+            aspectRatio: "16/9",
+            animation: "pulse 2s ease-in-out infinite",
+          }}
+        />
+      ))}
     </div>
   );
 }
@@ -126,34 +163,34 @@ function EmptyState() {
 export default function GalleryGrid() {
   const [videos, setVideos] = useState<VideoEntry[]>([]);
   const [loaded, setLoaded] = useState(false);
+  const [fetchError, setFetchError] = useState(false);
 
-  // Load from localStorage on mount (client-only)
   useEffect(() => {
-    setVideos(getVideos());
-    setLoaded(true);
+    const sessionId = getSessionId();
+    if (!sessionId) { setLoaded(true); return; }
+
+    fetch(`/api/videos?sessionId=${encodeURIComponent(sessionId)}`)
+      .then((r) => r.json())
+      .then((data) => {
+        setVideos(data.videos ?? []);
+        setLoaded(true);
+      })
+      .catch(() => {
+        setFetchError(true);
+        setLoaded(true);
+      });
   }, []);
 
   const handleDelete = useCallback((id: string) => {
-    deleteVideo(id);
     setVideos((prev) => prev.filter((v) => v.id !== id));
   }, []);
 
-  if (!loaded) {
-    // Loading skeleton
+  if (!loaded) return <Skeleton />;
+
+  if (fetchError) {
     return (
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        {[1, 2, 3].map((i) => (
-          <div
-            key={i}
-            className="rounded-2xl overflow-hidden"
-            style={{
-              background: "rgba(255,255,255,0.03)",
-              border: "1px solid rgba(255,255,255,0.06)",
-              aspectRatio: "16/9",
-              animation: "pulse 2s ease-in-out infinite",
-            }}
-          />
-        ))}
+      <div className="text-center py-20">
+        <p className="text-zinc-500 text-sm">Could not load videos. Please refresh the page.</p>
       </div>
     );
   }
@@ -162,12 +199,9 @@ export default function GalleryGrid() {
 
   return (
     <>
-      {/* Count */}
       <p className="text-zinc-600 text-sm mb-6">
         {videos.length} video{videos.length !== 1 ? "s" : ""} generated
       </p>
-
-      {/* Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         {videos.map((entry) => (
           <VideoCard key={entry.id} entry={entry} onDelete={handleDelete} />
