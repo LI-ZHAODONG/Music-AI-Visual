@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  --background: #07070A;
+  --background: #111111;
   --foreground: #ffffff;
 }
 
@@ -176,8 +176,16 @@ body {
   );
 }
 
+/* ── Responsive masonry columns ── */
+@media (max-width: 640px) {
+  .masonry-grid { column-count: 2 !important; }
+}
+@media (min-width: 641px) and (max-width: 1024px) {
+  .masonry-grid { column-count: 3 !important; }
+}
+
 /* ── Scrollbar ── */
 ::-webkit-scrollbar { width: 6px; }
-::-webkit-scrollbar-track { background: #0f0f0f; }
-::-webkit-scrollbar-thumb { background: rgba(168, 85, 247, 0.3); border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: rgba(168, 85, 247, 0.5); }
+::-webkit-scrollbar-track { background: #111; }
+::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.1); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.2); }
