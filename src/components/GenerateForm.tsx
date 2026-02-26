@@ -5,18 +5,10 @@ import { getSessionId } from "@/lib/session";
 
 type Status = "idle" | "uploading" | "queued" | "processing" | "done" | "error";
 
-const EXAMPLE_PROMPTS = [
-  "Neon rain cityscape, slow motion",
-  "Ethereal forest with god rays",
-  "Dark cosmic orbit, particle glow",
-  "Golden hour desert, warm drift",
-];
-
-const STEP_ORDER: Status[] = ["uploading", "queued", "processing"];
 const STEP_LABELS: Record<string, string> = {
-  uploading: "Uploading",
-  queued: "In Queue",
-  processing: "Generating",
+  uploading: "Uploading image...",
+  queued: "In queue...",
+  processing: "Generating your video...",
 };
 
 export default function GenerateForm() {
@@ -26,12 +18,10 @@ export default function GenerateForm() {
   const [status, setStatus] = useState<Status>("idle");
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [isDragging, setIsDragging] = useState(false);
+  const [aspect, setAspect] = useState<"16:9" | "1:1" | "9:16">("16:9");
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
-
-  /* ── Helpers ── */
 
   const handleFileChange = useCallback((file: File | null | undefined) => {
     if (!file) return;
@@ -60,23 +50,23 @@ export default function GenerateForm() {
     setError(null);
   }, []);
 
-  const handleGenerate = async () => {
-    if (!imageFile) { setError("Please upload an image first."); return; }
-    if (!prompt.trim()) { setError("Please enter a prompt."); return; }
+  const cycleAspect = () => {
+    setAspect((a) => (a === "16:9" ? "1:1" : a === "1:1" ? "9:16" : "16:9"));
+  };
 
+  const handleGenerate = async () => {
+    if (!imageFile) { setError("Upload an image first."); return; }
+    if (!prompt.trim()) { setError("Enter a prompt."); return; }
     setError(null);
 
     try {
-      /* Step 1 — Upload image to fal.ai storage */
       setStatus("uploading");
       const fd = new FormData();
       fd.append("file", imageFile);
-
       const uploadRes = await fetch("/api/upload", { method: "POST", body: fd });
       const uploadData = await uploadRes.json();
       if (!uploadRes.ok) throw new Error(uploadData.error ?? "Upload failed.");
 
-      /* Step 2 — Submit generation job */
       setStatus("queued");
       const genRes = await fetch("/api/generate", {
         method: "POST",
@@ -87,28 +77,21 @@ export default function GenerateForm() {
       if (!genRes.ok) throw new Error(genData.error ?? "Generation failed.");
 
       const { requestId } = genData as { requestId: string };
-
-      /* Step 3 — Poll for completion */
       setStatus("processing");
+
       pollRef.current = setInterval(async () => {
         try {
           const pollRes = await fetch(`/api/jobs/${requestId}`);
           const pollData = await pollRes.json();
-
           if (pollData.status === "COMPLETED") {
             clearInterval(pollRef.current!);
             setVideoUrl(pollData.videoUrl);
             setStatus("done");
-            // Auto-save to database
             fetch("/api/videos", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                sessionId: getSessionId(),
-                videoUrl: pollData.videoUrl,
-                prompt: prompt.trim(),
-              }),
-            }).catch(() => {/* silent — video still shown even if save fails */});
+              body: JSON.stringify({ sessionId: getSessionId(), videoUrl: pollData.videoUrl, prompt: prompt.trim() }),
+            }).catch(() => {});
           } else if (pollData.status === "FAILED") {
             clearInterval(pollRef.current!);
             setError("Generation failed. Try a different prompt or image.");
@@ -116,7 +99,7 @@ export default function GenerateForm() {
           }
         } catch {
           clearInterval(pollRef.current!);
-          setError("Lost connection while generating. Please refresh.");
+          setError("Lost connection while generating.");
           setStatus("error");
         }
       }, 4000);
@@ -129,219 +112,57 @@ export default function GenerateForm() {
   const isLoading = (["uploading", "queued", "processing"] as Status[]).includes(status);
   const canGenerate = !!imageFile && !!prompt.trim() && !isLoading;
 
-  /* ── Render ── */
-  return (
-    <div className="w-full max-w-3xl mx-auto">
-
-      {/* ══════════════ IDLE / ERROR — input bar ══════════════ */}
-      {(status === "idle" || status === "error") && (
-        <>
-          {/* Image preview chip */}
-          {imagePreview && (
-            <div className="flex items-center gap-2.5 mb-3 ml-1">
-              <img
-                src={imagePreview}
-                alt="Selected"
-                className="w-9 h-9 rounded-lg object-cover"
-                style={{ outline: "1px solid rgba(168,85,247,0.4)" }}
-              />
-              <span className="text-xs text-zinc-400 truncate max-w-[160px]">
-                {imageFile?.name}
-              </span>
-              <button
-                onClick={() => { setImageFile(null); setImagePreview(null); }}
-                className="text-zinc-600 hover:text-zinc-300 transition-colors text-lg leading-none"
-              >
-                ×
-              </button>
-            </div>
-          )}
-
-          {/* Main input bar */}
-          <div
-            className={`glass input-glow flex items-center gap-2 p-1.5 rounded-2xl transition-all duration-200 ${isDragging ? "scale-[1.01]" : ""}`}
-            style={{
-              border: `1px solid ${isDragging ? "rgba(168,85,247,0.55)" : "rgba(255,255,255,0.08)"}`,
-              background: isDragging ? "rgba(168,85,247,0.06)" : undefined,
-            }}
-            onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
-            onDragLeave={() => setIsDragging(false)}
-            onDrop={(e) => {
-              e.preventDefault();
-              setIsDragging(false);
-              handleFileChange(e.dataTransfer.files[0]);
-            }}
-          >
-            {/* Music icon */}
-            <div
-              className="flex-shrink-0 w-10 h-10 rounded-xl flex items-center justify-center"
-              style={{ background: "rgba(168,85,247,0.15)" }}
-            >
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#A855F7" strokeWidth="2" strokeLinecap="round">
-                <path d="M9 18V5l12-2v13" />
-                <circle cx="6" cy="18" r="3" />
-                <circle cx="18" cy="16" r="3" />
-              </svg>
-            </div>
-
-            {/* Prompt text input */}
-            <input
-              type="text"
-              value={prompt}
-              onChange={(e) => setPrompt(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && canGenerate && handleGenerate()}
-              placeholder={
-                isDragging
-                  ? "Drop image here..."
-                  : "Describe your music video — neon lights, slow motion rain, ethereal glow..."
-              }
-              className="flex-1 bg-transparent text-white placeholder-zinc-600 text-sm md:text-base outline-none py-3"
-              maxLength={500}
-            />
-
-            {/* Upload button */}
-            <button
-              onClick={() => fileInputRef.current?.click()}
-              className="flex-shrink-0 flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm transition-all duration-200"
-              style={{
-                background: imageFile ? "rgba(168,85,247,0.15)" : "rgba(255,255,255,0.04)",
-                border: `1px solid ${imageFile ? "rgba(168,85,247,0.3)" : "rgba(255,255,255,0.08)"}`,
-                color: imageFile ? "#C084FC" : "#71717A",
-              }}
-            >
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                <polyline points="17 8 12 3 7 8" />
-                <line x1="12" y1="3" x2="12" y2="15" />
-              </svg>
-              {imageFile ? "Change" : "Upload"}
-            </button>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/jpeg,image/png,image/webp,image/gif"
-              className="hidden"
-              onChange={(e) => handleFileChange(e.target.files?.[0])}
-            />
-
-            {/* Generate button */}
-            <button
-              onClick={handleGenerate}
-              disabled={!canGenerate}
-              className="flex-shrink-0 px-6 py-2.5 rounded-xl text-white text-sm font-semibold transition-all duration-200"
-              style={{
-                background: canGenerate
-                  ? "linear-gradient(135deg,#7C3AED,#DB2777)"
-                  : "rgba(124,58,237,0.35)",
-                cursor: canGenerate ? "pointer" : "not-allowed",
-                ...(canGenerate && {
-                  boxShadow: "0 0 24px rgba(124,58,237,0.4)",
-                }),
-              }}
-            >
-              Generate →
-            </button>
-          </div>
-
-          {/* Error */}
-          {error && (
-            <p className="text-red-400/80 text-xs mt-2.5 ml-1 flex items-center gap-1.5">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <circle cx="12" cy="12" r="10" />
-                <line x1="12" y1="8" x2="12" y2="12" />
-                <line x1="12" y1="16" x2="12.01" y2="16" />
-              </svg>
-              {error}
-            </p>
-          )}
-
-          {/* Example prompt chips */}
-          <div className="flex flex-wrap gap-2 justify-center mt-5">
-            {EXAMPLE_PROMPTS.map((ex) => (
-              <button
-                key={ex}
-                onClick={() => setPrompt(ex)}
-                className="px-3.5 py-1.5 rounded-full text-xs text-zinc-500 transition-all duration-200 hover:text-purple-300"
-                style={{ border: "1px solid rgba(255,255,255,0.07)" }}
-              >
-                ✦ {ex}
-              </button>
-            ))}
-          </div>
-        </>
-      )}
-
-      {/* ══════════════ LOADING ══════════════ */}
-      {isLoading && (
+  /* ── Loading state ── */
+  if (isLoading) {
+    return (
+      <div className="w-full max-w-2xl">
         <div
-          className="glass rounded-2xl p-10 text-center"
-          style={{ border: "1px solid rgba(168,85,247,0.2)" }}
+          className="rounded-2xl p-6 text-center"
+          style={{
+            background: "rgba(22,22,22,0.97)",
+            border: "1px solid rgba(255,255,255,0.1)",
+            backdropFilter: "blur(24px)",
+            WebkitBackdropFilter: "blur(24px)",
+            boxShadow: "0 8px 40px rgba(0,0,0,0.7)",
+          }}
         >
-          {/* Spinner */}
           <div
-            className="w-14 h-14 rounded-full mx-auto mb-6 animate-spin"
-            style={{
-              border: "2px solid rgba(168,85,247,0.15)",
-              borderTop: "2px solid #A855F7",
-            }}
+            className="w-10 h-10 rounded-full mx-auto mb-4 animate-spin"
+            style={{ border: "2px solid rgba(168,85,247,0.15)", borderTop: "2px solid #A855F7" }}
           />
-
-          <p className="font-heading font-semibold text-white text-lg mb-1">
-            {status === "uploading" && "Uploading your image..."}
-            {status === "queued" && "Waiting in queue..."}
-            {status === "processing" && "AI is generating your video..."}
+          <p className="text-white font-medium text-sm mb-1">
+            {STEP_LABELS[status]}
           </p>
-          <p className="text-zinc-500 text-sm mb-8">
-            {status === "processing"
-              ? "This usually takes 30–60 seconds."
-              : "Hang tight — almost there."}
+          <p className="text-zinc-600 text-xs">
+            {status === "processing" ? "Usually takes 30–60 seconds." : "Hang tight…"}
           </p>
-
-          {/* Step pills */}
-          <div className="flex items-center justify-center gap-2">
-            {STEP_ORDER.map((step, i) => {
-              const currentIdx = STEP_ORDER.indexOf(status as Status);
-              const isDone = i < currentIdx;
-              const isActive = i === currentIdx;
-              return (
-                <span
-                  key={step}
-                  className="px-3 py-1 rounded-full text-xs font-medium"
-                  style={{
-                    background: isActive
-                      ? "rgba(168,85,247,0.2)"
-                      : isDone
-                      ? "rgba(168,85,247,0.09)"
-                      : "rgba(255,255,255,0.03)",
-                    color: isActive ? "#C084FC" : isDone ? "#9333EA" : "#52525B",
-                    border: `1px solid ${isActive ? "rgba(168,85,247,0.35)" : "rgba(255,255,255,0.06)"}`,
-                  }}
-                >
-                  {isDone ? "✓ " : ""}
-                  {STEP_LABELS[step]}
-                </span>
-              );
-            })}
-          </div>
-
-          {/* Input recap */}
           {imagePreview && (
             <div
-              className="mt-8 flex items-center gap-3 max-w-xs mx-auto px-4 py-3 rounded-xl text-left"
-              style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)" }}
+              className="mt-4 flex items-center gap-3 max-w-xs mx-auto px-3 py-2 rounded-xl text-left"
+              style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.06)" }}
             >
-              <img src={imagePreview} alt="" className="w-8 h-8 rounded-lg object-cover flex-shrink-0" />
-              <p className="text-zinc-500 text-xs leading-snug truncate">{prompt}</p>
+              <img src={imagePreview} alt="" className="w-7 h-7 rounded-lg object-cover flex-shrink-0" />
+              <p className="text-zinc-500 text-xs truncate">{prompt}</p>
             </div>
           )}
         </div>
-      )}
+      </div>
+    );
+  }
 
-      {/* ══════════════ DONE — video result ══════════════ */}
-      {status === "done" && videoUrl && (
+  /* ── Done state ── */
+  if (status === "done" && videoUrl) {
+    return (
+      <div className="w-full max-w-2xl">
         <div
-          className="glass rounded-2xl overflow-hidden"
-          style={{ border: "1px solid rgba(168,85,247,0.28)" }}
+          className="rounded-2xl overflow-hidden"
+          style={{
+            background: "rgba(22,22,22,0.97)",
+            border: "1px solid rgba(168,85,247,0.3)",
+            backdropFilter: "blur(24px)",
+            WebkitBackdropFilter: "blur(24px)",
+            boxShadow: "0 8px 40px rgba(0,0,0,0.7)",
+          }}
         >
           <video
             src={videoUrl}
@@ -350,48 +171,289 @@ export default function GenerateForm() {
             loop
             playsInline
             className="w-full"
-            style={{ maxHeight: 480, background: "#000" }}
+            style={{ maxHeight: 340, background: "#000" }}
           />
-          <div className="p-5 flex items-start justify-between gap-4">
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 mb-1">
-                <span
-                  className="w-2 h-2 rounded-full bg-emerald-400"
-                  style={{ animation: "pulse 2s ease-in-out infinite" }}
-                />
-                <p className="font-heading font-semibold text-white text-sm">
-                  Video ready!
-                </p>
-              </div>
-              <p className="text-zinc-500 text-xs leading-snug line-clamp-2">{prompt}</p>
+          <div className="p-4 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2 min-w-0">
+              <span
+                className="w-1.5 h-1.5 rounded-full bg-emerald-400 flex-shrink-0"
+                style={{ animation: "pulse 2s ease-in-out infinite" }}
+              />
+              <p className="text-zinc-400 text-xs truncate">{prompt}</p>
             </div>
-
             <div className="flex gap-2 flex-shrink-0">
               <a
                 href={videoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-white text-sm font-medium glow-btn"
+                className="px-3 py-1.5 rounded-lg text-white text-xs font-medium"
                 style={{ background: "linear-gradient(135deg,#7C3AED,#DB2777)" }}
               >
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                  <polyline points="7 10 12 15 17 10" />
-                  <line x1="12" y1="15" x2="12" y2="3" />
-                </svg>
                 Download
               </a>
               <button
                 onClick={reset}
-                className="glass px-4 py-2 rounded-xl text-zinc-400 text-sm font-medium hover:text-white transition-colors"
-                style={{ border: "1px solid rgba(255,255,255,0.08)" }}
+                className="px-3 py-1.5 rounded-lg text-zinc-300 text-xs font-medium transition-colors hover:text-white"
+                style={{ background: "rgba(255,255,255,0.07)", border: "1px solid rgba(255,255,255,0.1)" }}
               >
-                Create New
+                New
               </button>
             </div>
           </div>
         </div>
-      )}
+      </div>
+    );
+  }
+
+  /* ── Idle / Error — Artlist-style floating bar ── */
+  return (
+    <div className="w-full max-w-3xl">
+      <div
+        className="rounded-2xl overflow-hidden"
+        style={{
+          background: "rgba(22,22,22,0.97)",
+          border: "1px solid rgba(255,255,255,0.1)",
+          backdropFilter: "blur(24px)",
+          WebkitBackdropFilter: "blur(24px)",
+          boxShadow: "0 8px 48px rgba(0,0,0,0.75)",
+        }}
+      >
+        <div className="flex">
+
+          {/* ── Left icon strip ── */}
+          <div
+            className="flex flex-col items-center gap-1.5 px-2 py-3"
+            style={{ borderRight: "1px solid rgba(255,255,255,0.06)" }}
+          >
+            {/* Upload / preview button */}
+            <button
+              onClick={() => fileInputRef.current?.click()}
+              className="relative w-8 h-8 rounded-lg flex items-center justify-center transition-all hover:bg-white/10"
+              style={{ background: imagePreview ? "transparent" : "rgba(255,255,255,0.06)" }}
+              title="Upload image"
+            >
+              {imagePreview ? (
+                <img src={imagePreview} alt="" className="w-8 h-8 rounded-lg object-cover" />
+              ) : (
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.5)" strokeWidth="2" strokeLinecap="round">
+                  <rect x="3" y="3" width="18" height="18" rx="2" />
+                  <line x1="12" y1="8" x2="12" y2="16" />
+                  <line x1="8" y1="12" x2="16" y2="12" />
+                </svg>
+              )}
+            </button>
+
+            {/* Image icon */}
+            <button
+              className="w-8 h-8 rounded-lg flex items-center justify-center transition-all hover:bg-white/10"
+              style={{ background: "rgba(255,255,255,0.04)" }}
+              title="Image"
+            >
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.35)" strokeWidth="2" strokeLinecap="round">
+                <rect x="3" y="3" width="18" height="18" rx="2" />
+                <circle cx="8.5" cy="8.5" r="1.5" />
+                <polyline points="21 15 16 10 5 21" />
+              </svg>
+            </button>
+
+            {/* Video icon */}
+            <button
+              className="w-8 h-8 rounded-lg flex items-center justify-center transition-all hover:bg-white/10"
+              style={{ background: "rgba(255,255,255,0.04)" }}
+              title="Video"
+            >
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.35)" strokeWidth="2" strokeLinecap="round">
+                <polygon points="5 3 19 12 5 21 5 3" />
+              </svg>
+            </button>
+
+            {/* Audio icon */}
+            <button
+              className="w-8 h-8 rounded-lg flex items-center justify-center transition-all hover:bg-white/10"
+              style={{ background: "rgba(255,255,255,0.04)" }}
+              title="Audio"
+            >
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.35)" strokeWidth="2" strokeLinecap="round">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+              </svg>
+            </button>
+          </div>
+
+          {/* ── Main input area ── */}
+          <div className="flex-1 flex flex-col min-w-0">
+
+            {/* Text input */}
+            <div className="flex-1 px-4 pt-3 pb-2">
+              <textarea
+                value={prompt}
+                onChange={(e) => setPrompt(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.shiftKey && canGenerate) {
+                    e.preventDefault();
+                    handleGenerate();
+                  }
+                }}
+                placeholder="Describe your music visual..."
+                className="w-full bg-transparent text-white placeholder-zinc-600 text-sm outline-none resize-none leading-relaxed"
+                rows={2}
+                maxLength={500}
+                style={{ minHeight: "52px" }}
+              />
+            </div>
+
+            {/* Error message */}
+            {error && (
+              <p className="text-red-400/80 text-xs px-4 pb-1 flex items-center gap-1.5">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="12" y1="8" x2="12" y2="12" />
+                  <line x1="12" y1="16" x2="12.01" y2="16" />
+                </svg>
+                {error}
+              </p>
+            )}
+
+            {/* Bottom toolbar */}
+            <div
+              className="flex items-center gap-1.5 px-3 py-2"
+              style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}
+            >
+              {/* Model chip */}
+              <button
+                className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium transition-colors"
+                style={{
+                  background: "rgba(255,255,255,0.07)",
+                  color: "rgba(255,255,255,0.65)",
+                  border: "1px solid rgba(255,255,255,0.09)",
+                }}
+              >
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                </svg>
+                Pika v2.2
+                <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                  <polyline points="6 9 12 15 18 9" />
+                </svg>
+              </button>
+
+              {/* Aspect ratio chip */}
+              <button
+                onClick={cycleAspect}
+                className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium transition-colors"
+                style={{
+                  background: "rgba(255,255,255,0.07)",
+                  color: "rgba(255,255,255,0.65)",
+                  border: "1px solid rgba(255,255,255,0.09)",
+                }}
+              >
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <rect x="3" y="3" width="18" height="18" rx="2" />
+                </svg>
+                {aspect}
+              </button>
+
+              {/* Quality chip */}
+              <button
+                className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium transition-colors"
+                style={{
+                  background: "rgba(255,255,255,0.07)",
+                  color: "rgba(255,255,255,0.65)",
+                  border: "1px solid rgba(255,255,255,0.09)",
+                }}
+              >
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                </svg>
+                720p
+              </button>
+
+              {/* Count chip */}
+              <button
+                className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium transition-colors"
+                style={{
+                  background: "rgba(255,255,255,0.07)",
+                  color: "rgba(255,255,255,0.65)",
+                  border: "1px solid rgba(255,255,255,0.09)",
+                }}
+              >
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <rect x="3" y="3" width="7" height="7" rx="1" />
+                  <rect x="14" y="3" width="7" height="7" rx="1" />
+                  <rect x="3" y="14" width="7" height="7" rx="1" />
+                  <rect x="14" y="14" width="7" height="7" rx="1" />
+                </svg>
+                1 Video
+              </button>
+            </div>
+          </div>
+
+          {/* ── Right action column ── */}
+          <div
+            className="flex flex-col items-center justify-between px-2.5 py-3"
+            style={{ borderLeft: "1px solid rgba(255,255,255,0.06)" }}
+          >
+            {/* Top: dismiss + expand */}
+            <div className="flex flex-col gap-1">
+              <button
+                onClick={reset}
+                className="w-6 h-6 flex items-center justify-center rounded-full text-zinc-600 hover:text-zinc-300 hover:bg-white/10 transition-colors"
+                title="Clear"
+              >
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </button>
+              <button
+                className="w-6 h-6 flex items-center justify-center rounded-full text-zinc-600 hover:text-zinc-300 hover:bg-white/10 transition-colors"
+                title="Expand"
+              >
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                  <polyline points="15 3 21 3 21 9" />
+                  <polyline points="9 21 3 21 3 15" />
+                  <line x1="21" y1="3" x2="14" y2="10" />
+                  <line x1="3" y1="21" x2="10" y2="14" />
+                </svg>
+              </button>
+            </div>
+
+            {/* Submit button */}
+            <button
+              onClick={handleGenerate}
+              disabled={!canGenerate}
+              className="w-8 h-8 rounded-full flex items-center justify-center transition-all active:scale-95"
+              style={{
+                background: canGenerate ? "white" : "rgba(255,255,255,0.18)",
+                cursor: canGenerate ? "pointer" : "not-allowed",
+                boxShadow: canGenerate ? "0 2px 12px rgba(255,255,255,0.2)" : "none",
+              }}
+              title="Generate"
+            >
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke={canGenerate ? "#111" : "rgba(255,255,255,0.35)"}
+                strokeWidth="2.5"
+                strokeLinecap="round"
+              >
+                <line x1="12" y1="19" x2="12" y2="5" />
+                <polyline points="5 12 12 5 19 12" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Hidden file input */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/jpeg,image/png,image/webp,image/gif"
+        className="hidden"
+        onChange={(e) => handleFileChange(e.target.files?.[0])}
+      />
     </div>
   );
 }
