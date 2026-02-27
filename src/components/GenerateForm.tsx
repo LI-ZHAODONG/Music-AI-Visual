@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import { getSessionId } from "@/lib/session";
 
 type Status = "idle" | "uploading" | "queued" | "processing" | "done" | "error";
@@ -11,8 +11,16 @@ const STEP_LABELS: Record<string, string> = {
   processing: "Generating your video...",
 };
 
-export default function GenerateForm() {
+export default function GenerateForm({ externalPrompt }: { externalPrompt?: string }) {
   const [prompt, setPrompt] = useState("");
+
+  useEffect(() => {
+    if (externalPrompt) {
+      setPrompt(externalPrompt);
+      // Scroll into view so user sees the pre-filled bar
+      window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+    }
+  }, [externalPrompt]);
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [status, setStatus] = useState<Status>("idle");
