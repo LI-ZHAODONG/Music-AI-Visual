@@ -127,11 +127,11 @@ export default function GenerateForm({ externalPrompt }: { externalPrompt?: stri
         <div
           className="rounded-2xl p-6 text-center"
           style={{
-            background: "rgba(22,22,22,0.97)",
-            border: "1px solid rgba(255,255,255,0.1)",
+            background: "linear-gradient(160deg, rgba(20,10,32,0.97) 0%, rgba(18,12,26,0.97) 100%)",
+            border: "1px solid rgba(139,92,246,0.25)",
             backdropFilter: "blur(24px)",
             WebkitBackdropFilter: "blur(24px)",
-            boxShadow: "0 8px 40px rgba(0,0,0,0.7)",
+            boxShadow: "0 8px 48px rgba(0,0,0,0.75), 0 0 0 1px rgba(109,40,217,0.1), 0 0 60px rgba(109,40,217,0.12)",
           }}
         >
           <div
@@ -165,11 +165,11 @@ export default function GenerateForm({ externalPrompt }: { externalPrompt?: stri
         <div
           className="rounded-2xl overflow-hidden"
           style={{
-            background: "rgba(22,22,22,0.97)",
-            border: "1px solid rgba(168,85,247,0.3)",
+            background: "linear-gradient(160deg, rgba(20,10,32,0.97) 0%, rgba(18,12,26,0.97) 100%)",
+            border: "1px solid rgba(168,85,247,0.4)",
             backdropFilter: "blur(24px)",
             WebkitBackdropFilter: "blur(24px)",
-            boxShadow: "0 8px 40px rgba(0,0,0,0.7)",
+            boxShadow: "0 8px 48px rgba(0,0,0,0.75), 0 0 0 1px rgba(109,40,217,0.15), 0 0 80px rgba(109,40,217,0.18)",
           }}
         >
           <video
@@ -219,11 +219,11 @@ export default function GenerateForm({ externalPrompt }: { externalPrompt?: stri
       <div
         className="rounded-2xl overflow-hidden"
         style={{
-          background: "rgba(22,22,22,0.97)",
-          border: "1px solid rgba(255,255,255,0.1)",
-          backdropFilter: "blur(24px)",
-          WebkitBackdropFilter: "blur(24px)",
-          boxShadow: "0 8px 48px rgba(0,0,0,0.75)",
+          background: "linear-gradient(160deg, rgba(20,10,32,0.97) 0%, rgba(18,12,26,0.97) 100%)",
+          border: "1px solid rgba(139,92,246,0.28)",
+          backdropFilter: "blur(28px)",
+          WebkitBackdropFilter: "blur(28px)",
+          boxShadow: "0 8px 48px rgba(0,0,0,0.75), 0 0 0 1px rgba(109,40,217,0.12), 0 0 70px rgba(109,40,217,0.15)",
         }}
       >
         {/* ── Text input ── */}
@@ -260,7 +260,7 @@ export default function GenerateForm({ externalPrompt }: { externalPrompt?: stri
         {/* ── Bottom toolbar ── */}
         <div
           className="flex items-center gap-1.5 px-3 py-2"
-          style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}
+          style={{ borderTop: "1px solid rgba(139,92,246,0.15)" }}
         >
           {/* Upload image button */}
           <button

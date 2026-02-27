@@ -500,7 +500,13 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen overflow-x-hidden" style={{ background: "#111" }}>
+    <div
+      className="min-h-screen overflow-x-hidden"
+      style={{
+        background: "radial-gradient(ellipse at 50% 100%, rgba(60,20,100,0.35) 0%, rgba(17,17,17,1) 55%)",
+        backgroundColor: "#0f0f0f",
+      }}
+    >
       <Navbar />
 
       {/* ── Tab bar ── */}
@@ -509,34 +515,51 @@ export default function Home() {
         style={{
           top: "56px",
           height: "44px",
-          background: "rgba(17,17,17,0.96)",
+          background: "rgba(15,15,15,0.95)",
           backdropFilter: "blur(20px)",
           WebkitBackdropFilter: "blur(20px)",
-          borderBottom: "1px solid rgba(255,255,255,0.07)",
+          borderBottom: "1px solid rgba(139,92,246,0.1)",
         }}
       >
         <div
           className="flex items-center gap-0.5 p-0.5 rounded-lg"
-          style={{ background: "rgba(255,255,255,0.06)" }}
+          style={{ background: "rgba(255,255,255,0.04)" }}
         >
           <button
             onClick={() => setTab("inspiration")}
-            className="px-4 py-1.5 rounded-md text-sm font-medium transition-all duration-150"
+            className="flex items-center gap-1.5 px-4 py-1.5 rounded-md text-sm font-medium transition-all duration-200"
             style={{
-              background: tab === "inspiration" ? "rgba(255,255,255,0.14)" : "transparent",
-              color: tab === "inspiration" ? "white" : "rgba(255,255,255,0.45)",
+              background: tab === "inspiration"
+                ? "linear-gradient(135deg, rgba(109,40,217,0.4), rgba(190,24,93,0.25))"
+                : "transparent",
+              color: tab === "inspiration" ? "rgba(221,180,255,0.95)" : "rgba(255,255,255,0.38)",
+              boxShadow: tab === "inspiration" ? "0 0 12px rgba(109,40,217,0.2)" : "none",
+              border: tab === "inspiration" ? "1px solid rgba(139,92,246,0.2)" : "1px solid transparent",
             }}
           >
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+            </svg>
             Inspiration
           </button>
           <button
             onClick={() => setTab("library")}
-            className="px-4 py-1.5 rounded-md text-sm font-medium transition-all duration-150"
+            className="flex items-center gap-1.5 px-4 py-1.5 rounded-md text-sm font-medium transition-all duration-200"
             style={{
-              background: tab === "library" ? "rgba(255,255,255,0.14)" : "transparent",
-              color: tab === "library" ? "white" : "rgba(255,255,255,0.45)",
+              background: tab === "library"
+                ? "linear-gradient(135deg, rgba(109,40,217,0.4), rgba(190,24,93,0.25))"
+                : "transparent",
+              color: tab === "library" ? "rgba(221,180,255,0.95)" : "rgba(255,255,255,0.38)",
+              boxShadow: tab === "library" ? "0 0 12px rgba(109,40,217,0.2)" : "none",
+              border: tab === "library" ? "1px solid rgba(139,92,246,0.2)" : "1px solid transparent",
             }}
           >
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <rect x="3" y="3" width="7" height="7" rx="1" />
+              <rect x="14" y="3" width="7" height="7" rx="1" />
+              <rect x="3" y="14" width="7" height="7" rx="1" />
+              <rect x="14" y="14" width="7" height="7" rx="1" />
+            </svg>
             Library
           </button>
         </div>
@@ -562,12 +585,23 @@ export default function Home() {
         )}
       </div>
 
+      {/* ── Ambient stage light behind prompt bar ── */}
+      <div
+        className="fixed bottom-0 left-1/2 -translate-x-1/2 pointer-events-none"
+        style={{
+          width: "900px",
+          height: "380px",
+          background: "radial-gradient(ellipse at center bottom, rgba(109,40,217,0.22) 0%, rgba(190,24,93,0.08) 40%, transparent 70%)",
+          zIndex: 39,
+        }}
+      />
+
       {/* ── Bottom fade ── */}
       <div
         className="fixed bottom-0 left-0 right-0 pointer-events-none"
         style={{
           height: "230px",
-          background: "linear-gradient(to top, #111 35%, transparent 100%)",
+          background: "linear-gradient(to top, rgba(12,6,20,0.98) 30%, transparent 100%)",
           zIndex: 40,
         }}
       />
