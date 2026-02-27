@@ -52,8 +52,8 @@ export default function GenerateForm({ externalPrompt }: { externalPrompt?: stri
       const dy = dragStart.current.y - ev.clientY; // drag up = positive = taller
       // Width: right = wider (free), left = blocked at 1100px minimum
       setBarWidth(Math.max(1100, dragStart.current.startW + dx));
-      // Height: free both ways (up = taller, down = shorter)
-      setBarHeight(Math.min(400, Math.max(60, dragStart.current.startH + dy)));
+      // Height: up = taller (free), down = blocked at 90px minimum
+      setBarHeight(Math.max(90, dragStart.current.startH + dy));
     };
     const onUp = () => {
       window.removeEventListener("mousemove", onMove);
@@ -250,7 +250,7 @@ export default function GenerateForm({ externalPrompt }: { externalPrompt?: stri
         ref={containerRef}
         className="rounded-2xl overflow-hidden relative"
         style={{
-          background: "linear-gradient(160deg, rgba(12,5,22,0.45) 0%, rgba(10,5,18,0.45) 100%)",
+          background: "linear-gradient(160deg, rgba(12,5,22,0.05) 0%, rgba(10,5,18,0.05) 100%)",
           border: "1px solid rgba(139,92,246,0.3)",
           backdropFilter: "blur(40px)",
           WebkitBackdropFilter: "blur(40px)",
