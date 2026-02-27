@@ -513,7 +513,7 @@ export default function Home() {
 
       {/* ── Tab bar ── */}
       <div
-        className="fixed left-0 right-0 z-40 flex items-center px-5"
+        className="fixed left-0 right-0 z-40 flex items-center justify-center px-5"
         style={{
           top: "56px",
           height: "44px",
