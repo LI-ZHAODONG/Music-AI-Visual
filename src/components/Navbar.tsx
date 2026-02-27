@@ -18,27 +18,30 @@ export default function Navbar() {
       }}
     >
       {/* ── Logo ── */}
-      <Link href="/" className="flex items-center gap-2 flex-shrink-0">
+      <Link href="/" className="flex items-center gap-2.5 flex-shrink-0">
         <div
-          className="w-7 h-7 rounded-lg flex items-center justify-center"
+          className="w-8 h-8 rounded-xl flex items-center justify-center"
           style={{
-            background: "linear-gradient(135deg,#7C3AED,#DB2777)",
-            boxShadow: "0 0 16px rgba(124,58,237,0.4)",
+            background: "linear-gradient(145deg, #6d28d9, #be185d)",
+            boxShadow: "0 0 0 1px rgba(139,92,246,0.3), 0 0 20px rgba(109,40,217,0.45)",
           }}
         >
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round">
-            <path d="M9 18V5l12-2v13" />
-            <circle cx="6" cy="18" r="3" />
-            <circle cx="18" cy="16" r="3" />
+          {/* 5-bar audio equalizer — music meets visuals */}
+          <svg width="15" height="13" viewBox="0 0 15 13" fill="none">
+            <rect x="0"   y="7"   width="2" height="6"  rx="1" fill="rgba(255,255,255,0.55)" />
+            <rect x="3.3" y="4"   width="2" height="9"  rx="1" fill="rgba(255,255,255,0.75)" />
+            <rect x="6.5" y="0.5" width="2" height="12" rx="1" fill="white" />
+            <rect x="9.7" y="4"   width="2" height="9"  rx="1" fill="rgba(255,255,255,0.75)" />
+            <rect x="13"  y="7"   width="2" height="6"  rx="1" fill="rgba(255,255,255,0.55)" />
           </svg>
         </div>
         <span
           style={{
             fontFamily: "var(--font-syne), sans-serif",
-            fontWeight: 700,
+            fontWeight: 800,
             color: "white",
             fontSize: "15px",
-            letterSpacing: "-0.02em",
+            letterSpacing: "0.06em",
           }}
         >
           VISIO
