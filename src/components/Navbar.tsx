@@ -48,38 +48,15 @@ export default function Navbar() {
         </span>
       </Link>
 
-      {/* ── Center pill navigation ── */}
-      <div
-        className="hidden md:flex items-center gap-0.5 px-1 py-1 rounded-full"
-        style={{
-          background: "rgba(255,255,255,0.05)",
-          border: "1px solid rgba(255,255,255,0.1)",
-        }}
-      >
-        <Link
-          href="/"
-          className="px-4 py-1.5 rounded-full text-sm font-medium transition-all duration-150"
-          style={{
-            background: pathname === "/" ? "rgba(255,255,255,0.14)" : "transparent",
-            color: pathname === "/" ? "white" : "rgba(255,255,255,0.45)",
-          }}
-        >
-          Create
-        </Link>
+      {/* ── Right actions ── */}
+      <div className="flex items-center gap-1 flex-shrink-0">
         <Link
           href="/pricing"
-          className="px-4 py-1.5 rounded-full text-sm font-medium transition-all duration-150"
-          style={{
-            background: pathname === "/pricing" ? "rgba(255,255,255,0.14)" : "transparent",
-            color: pathname === "/pricing" ? "white" : "rgba(255,255,255,0.45)",
-          }}
+          className="hidden sm:flex px-3 py-1.5 text-sm transition-colors rounded-full hover:bg-white/5"
+          style={{ color: pathname === "/pricing" ? "white" : "rgba(255,255,255,0.5)" }}
         >
           Pricing
         </Link>
-      </div>
-
-      {/* ── Right actions ── */}
-      <div className="flex items-center gap-1 flex-shrink-0">
         <button className="hidden sm:flex px-3 py-1.5 text-sm text-zinc-400 hover:text-white transition-colors rounded-full hover:bg-white/5">
           Sign In
         </button>
