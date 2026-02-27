@@ -11,6 +11,10 @@ const STEP_LABELS: Record<string, string> = {
   processing: "Generating your video...",
 };
 
+const MIN_BAR_HEIGHT = 80;
+const MAX_BAR_HEIGHT = 320;
+const DEFAULT_BAR_HEIGHT = 110;
+
 export default function GenerateForm({ externalPrompt }: { externalPrompt?: string }) {
   const [prompt, setPrompt] = useState("");
 
@@ -27,9 +31,30 @@ export default function GenerateForm({ externalPrompt }: { externalPrompt?: stri
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [aspect, setAspect] = useState<"16:9" | "1:1" | "9:16">("16:9");
+  const [barHeight, setBarHeight] = useState(DEFAULT_BAR_HEIGHT);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const dragStartY = useRef<number>(0);
+  const dragStartH = useRef<number>(DEFAULT_BAR_HEIGHT);
+
+  const handleResizeMouseDown = useCallback((e: React.MouseEvent) => {
+    e.preventDefault();
+    dragStartY.current = e.clientY;
+    dragStartH.current = barHeight;
+
+    const onMove = (ev: MouseEvent) => {
+      const delta = dragStartY.current - ev.clientY; // drag up = taller
+      const next = Math.min(MAX_BAR_HEIGHT, Math.max(MIN_BAR_HEIGHT, dragStartH.current + delta));
+      setBarHeight(next);
+    };
+    const onUp = () => {
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseup", onUp);
+    };
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
+  }, [barHeight]);
 
   const handleFileChange = useCallback((file: File | null | undefined) => {
     if (!file) return;
@@ -217,15 +242,29 @@ export default function GenerateForm({ externalPrompt }: { externalPrompt?: stri
   return (
     <div className="w-full max-w-3xl">
       <div
-        className="rounded-2xl overflow-hidden"
+        className="rounded-2xl overflow-hidden relative"
         style={{
-          background: "linear-gradient(160deg, rgba(20,10,32,0.97) 0%, rgba(18,12,26,0.97) 100%)",
+          background: "linear-gradient(160deg, rgba(14,7,24,0.72) 0%, rgba(12,7,20,0.72) 100%)",
           border: "1px solid rgba(139,92,246,0.28)",
-          backdropFilter: "blur(28px)",
-          WebkitBackdropFilter: "blur(28px)",
-          boxShadow: "0 8px 48px rgba(0,0,0,0.75), 0 0 0 1px rgba(109,40,217,0.12), 0 0 70px rgba(109,40,217,0.15)",
+          backdropFilter: "blur(36px)",
+          WebkitBackdropFilter: "blur(36px)",
+          boxShadow: "0 8px 48px rgba(0,0,0,0.6), 0 0 0 1px rgba(109,40,217,0.12), 0 0 70px rgba(109,40,217,0.15)",
         }}
       >
+        {/* ── Resize handle — top-right ── */}
+        <button
+          onMouseDown={handleResizeMouseDown}
+          className="absolute top-2 right-2 z-10 w-6 h-6 flex items-center justify-center rounded-md transition-colors hover:bg-white/10 cursor-ns-resize select-none"
+          style={{ color: "rgba(255,255,255,0.25)" }}
+          title="Drag to resize"
+        >
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+            <line x1="5" y1="19" x2="19" y2="5" />
+            <line x1="12" y1="5" x2="19" y2="5" />
+            <line x1="19" y1="12" x2="19" y2="5" />
+          </svg>
+        </button>
+
         {/* ── Text input ── */}
         <div className="px-4 pt-4 pb-2">
           <textarea
@@ -239,9 +278,8 @@ export default function GenerateForm({ externalPrompt }: { externalPrompt?: stri
             }}
             placeholder="Describe your music visual..."
             className="w-full bg-transparent text-white placeholder-zinc-600 text-sm outline-none resize-none leading-relaxed"
-            rows={2}
             maxLength={500}
-            style={{ minHeight: "52px" }}
+            style={{ height: `${barHeight}px`, minHeight: `${MIN_BAR_HEIGHT}px` }}
           />
         </div>
 
