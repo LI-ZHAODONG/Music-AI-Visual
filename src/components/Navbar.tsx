@@ -50,54 +50,17 @@ export default function Navbar() {
       >
         <Link
           href="/"
-          className="px-4 py-1.5 rounded-full text-sm text-zinc-400 hover:text-white transition-colors duration-150"
+          className="px-4 py-1.5 rounded-full text-sm font-medium transition-colors duration-150"
+          style={{ background: "rgba(255,255,255,0.12)", color: "white" }}
         >
-          Home
+          AI
         </Link>
-
-        {/* Active: Create */}
-        <div
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full"
-          style={{ background: "rgba(255,255,255,0.12)" }}
-        >
-          <span className="text-sm text-white font-medium">Create</span>
-          {/* Video icon */}
-          <button
-            className="w-6 h-6 flex items-center justify-center rounded-full text-zinc-300 hover:bg-white/10 transition-colors"
-            title="Video"
-          >
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-              <path d="M23 7l-7 5 7 5V7z" />
-              <rect x="1" y="5" width="15" height="14" rx="2" />
-            </svg>
-          </button>
-          {/* Waveform icon */}
-          <button
-            className="w-6 h-6 flex items-center justify-center rounded-full text-zinc-300 hover:bg-white/10 transition-colors"
-            title="Audio"
-          >
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
-            </svg>
-          </button>
-        </div>
-
         <Link
-          href="/gallery"
-          className="px-4 py-1.5 rounded-full text-sm text-zinc-400 hover:text-white transition-colors duration-150"
+          href="/pricing"
+          className="px-4 py-1.5 rounded-full text-sm font-medium text-zinc-400 hover:text-white transition-colors duration-150"
         >
-          Gallery
+          Price
         </Link>
-
-        <div className="flex items-center gap-2 px-4 py-1.5 rounded-full text-sm text-zinc-500 cursor-default select-none">
-          <span>Pricing</span>
-          <span
-            className="text-[10px] px-1.5 py-0.5 rounded-full font-medium"
-            style={{ background: "rgba(255,255,255,0.1)", color: "rgba(255,255,255,0.45)" }}
-          >
-            Soon
-          </span>
-        </div>
       </div>
 
       {/* ── Right actions ── */}
