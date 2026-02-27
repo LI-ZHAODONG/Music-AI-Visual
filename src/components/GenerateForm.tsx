@@ -252,7 +252,7 @@ export default function GenerateForm({ externalPrompt }: { externalPrompt?: stri
         style={{
           background: "linear-gradient(160deg, rgba(12,5,22,0.05) 0%, rgba(10,5,18,0.05) 100%)",
           border: "1px solid rgba(139,92,246,0.3)",
-          backdropFilter: "blur(40px)",
+          backdropFilter: "blur(5px)",
           WebkitBackdropFilter: "blur(40px)",
           boxShadow: "0 8px 48px rgba(0,0,0,0.5), 0 0 0 1px rgba(109,40,217,0.1), 0 0 80px rgba(109,40,217,0.18)",
         }}
@@ -288,7 +288,7 @@ export default function GenerateForm({ externalPrompt }: { externalPrompt?: stri
             placeholder="Describe your music visual..."
             className="w-full bg-transparent text-white placeholder-zinc-500 outline-none resize-none leading-relaxed"
             maxLength={500}
-            style={{ height: `${barHeight}px`, fontSize: "17px" }}
+            style={{ height: `${barHeight}px`, fontSize: "17px", color: "#ffffff" }}
           />
         </div>
 
