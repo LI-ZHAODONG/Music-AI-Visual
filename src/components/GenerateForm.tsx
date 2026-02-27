@@ -286,7 +286,7 @@ export default function GenerateForm({ externalPrompt }: { externalPrompt?: stri
               }
             }}
             placeholder="Describe your music visual..."
-            className="w-full bg-transparent text-white placeholder-zinc-500 outline-none resize-none leading-relaxed"
+            className="w-full bg-transparent text-white placeholder-white/40 outline-none resize-none leading-relaxed"
             maxLength={500}
             style={{ height: `${barHeight}px`, fontSize: "17px", color: "#ffffff" }}
           />
@@ -315,7 +315,7 @@ export default function GenerateForm({ externalPrompt }: { externalPrompt?: stri
             className="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-colors hover:bg-white/10"
             style={{
               background: imagePreview ? "rgba(139,92,246,0.15)" : "rgba(255,255,255,0.07)",
-              color: imagePreview ? "#c4b5fd" : "rgba(255,255,255,0.6)",
+              color: imagePreview ? "#c4b5fd" : "#ffffff",
               border: imagePreview ? "1px solid rgba(139,92,246,0.35)" : "1px solid rgba(255,255,255,0.1)",
             }}
             title="Upload reference image"
@@ -337,7 +337,7 @@ export default function GenerateForm({ externalPrompt }: { externalPrompt?: stri
             className="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium"
             style={{
               background: "rgba(255,255,255,0.07)",
-              color: "rgba(255,255,255,0.6)",
+              color: "#ffffff",
               border: "1px solid rgba(255,255,255,0.1)",
             }}
           >
@@ -353,7 +353,7 @@ export default function GenerateForm({ externalPrompt }: { externalPrompt?: stri
             className="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-colors hover:bg-white/10"
             style={{
               background: "rgba(255,255,255,0.07)",
-              color: "rgba(255,255,255,0.6)",
+              color: "#ffffff",
               border: "1px solid rgba(255,255,255,0.1)",
             }}
           >
