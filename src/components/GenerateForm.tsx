@@ -27,9 +27,29 @@ export default function GenerateForm({ externalPrompt }: { externalPrompt?: stri
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [aspect, setAspect] = useState<"16:9" | "1:1" | "9:16">("16:9");
+  const [barHeight, setBarHeight] = useState(200);
+  const [barWidth, setBarWidth] = useState<number | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const dragStart = useRef({ x: 0, y: 0, h: 200, w: 0 });
+
+  const handleResizeMouseDown = useCallback((e: React.MouseEvent) => {
+    e.preventDefault();
+    const currentW = containerRef.current?.offsetWidth ?? 900;
+    dragStart.current = { x: e.clientX, y: e.clientY, h: barHeight, w: barWidth ?? currentW };
+    const onMove = (ev: MouseEvent) => {
+      const dx = ev.clientX - dragStart.current.x; // right = wider
+      setBarWidth(Math.min(1200, Math.max(360, dragStart.current.w + dx)));
+    };
+    const onUp = () => {
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseup", onUp);
+    };
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
+  }, [barHeight, barWidth]);
 
   const handleFileChange = useCallback((file: File | null | undefined) => {
     if (!file) return;
@@ -213,9 +233,10 @@ export default function GenerateForm({ externalPrompt }: { externalPrompt?: stri
 
   /* ── Idle / Error — floating prompt bar ── */
   return (
-    <div className="w-full" style={{ maxWidth: "900px" }}>
+    <div className="w-full" style={{ maxWidth: barWidth ? `${barWidth}px` : "900px" }}>
       <div
-        className="rounded-2xl overflow-hidden"
+        ref={containerRef}
+        className="rounded-2xl overflow-hidden relative"
         style={{
           background: "linear-gradient(160deg, rgba(12,5,22,0.45) 0%, rgba(10,5,18,0.45) 100%)",
           border: "1px solid rgba(139,92,246,0.3)",
@@ -224,6 +245,23 @@ export default function GenerateForm({ externalPrompt }: { externalPrompt?: stri
           boxShadow: "0 8px 48px rgba(0,0,0,0.5), 0 0 0 1px rgba(109,40,217,0.1), 0 0 80px rgba(109,40,217,0.18)",
         }}
       >
+        {/* ── Resize handle — top-right ── */}
+        <div
+          onMouseDown={handleResizeMouseDown}
+          className="absolute top-0 right-0 z-10 w-9 h-9 flex items-end justify-start p-2 rounded-bl-xl rounded-tr-2xl select-none group"
+          style={{ cursor: "ew-resize", color: "rgba(255,255,255,0.22)" }}
+          title="Drag to resize"
+        >
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" className="group-hover:text-white/50 transition-colors">
+            <circle cx="12" cy="2"  r="1.5" />
+            <circle cx="7"  cy="7"  r="1.5" />
+            <circle cx="12" cy="7"  r="1.5" />
+            <circle cx="2"  cy="12" r="1.5" />
+            <circle cx="7"  cy="12" r="1.5" />
+            <circle cx="12" cy="12" r="1.5" />
+          </svg>
+        </div>
+
         {/* ── Text input ── */}
         <div className="px-6 pt-6 pb-3">
           <textarea
@@ -238,7 +276,7 @@ export default function GenerateForm({ externalPrompt }: { externalPrompt?: stri
             placeholder="Describe your music visual..."
             className="w-full bg-transparent text-white placeholder-zinc-500 outline-none resize-none leading-relaxed"
             maxLength={500}
-            style={{ height: "200px", fontSize: "17px" }}
+            style={{ height: `${barHeight}px`, fontSize: "17px" }}
           />
         </div>
 
