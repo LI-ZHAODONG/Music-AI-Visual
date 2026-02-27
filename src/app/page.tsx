@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import Navbar from "@/components/Navbar";
 import GenerateForm from "@/components/GenerateForm";
 import LibraryView from "@/components/LibraryView";
+import PricingModal from "@/components/PricingModal";
 
 /* ─────────────────────────────────────────────────────────
    Tile data — real AI-generated examples + gradient fillers
@@ -491,6 +492,7 @@ export default function Home() {
   const [tab, setTab] = useState<Tab>("inspiration");
   const [selectedTile, setSelectedTile] = useState<TileData | null>(null);
   const [recreatePrompt, setRecreatePrompt] = useState<string | undefined>(undefined);
+  const [showPricing, setShowPricing] = useState(false);
 
   const handleRecreate = (prompt: string) => {
     setTab("inspiration"); // stay on inspiration tab, prompt bar is always visible
@@ -507,7 +509,7 @@ export default function Home() {
         backgroundColor: "#0f0f0f",
       }}
     >
-      <Navbar />
+      <Navbar onPricingOpen={() => setShowPricing(true)} />
 
       {/* ── Tab bar ── */}
       <div
@@ -610,6 +612,9 @@ export default function Home() {
       <div className="fixed bottom-5 left-0 right-0 z-50 flex justify-center px-4">
         <GenerateForm externalPrompt={recreatePrompt} />
       </div>
+
+      {/* ── Pricing modal ── */}
+      {showPricing && <PricingModal onClose={() => setShowPricing(false)} />}
 
       {/* ── Video detail modal ── */}
       {selectedTile && (

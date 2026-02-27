@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-export default function Navbar() {
+export default function Navbar({ onPricingOpen }: { onPricingOpen?: () => void }) {
   const pathname = usePathname();
 
   return (
@@ -50,13 +50,23 @@ export default function Navbar() {
 
       {/* ── Right actions ── */}
       <div className="flex items-center gap-1 flex-shrink-0">
-        <Link
-          href="/pricing"
-          className="hidden sm:flex px-3 py-1.5 text-sm transition-colors rounded-full hover:bg-white/5"
-          style={{ color: pathname === "/pricing" ? "white" : "rgba(255,255,255,0.5)" }}
-        >
-          Pricing
-        </Link>
+        {onPricingOpen ? (
+          <button
+            onClick={onPricingOpen}
+            className="hidden sm:flex px-3 py-1.5 text-sm transition-colors rounded-full hover:bg-white/5"
+            style={{ color: "rgba(255,255,255,0.5)" }}
+          >
+            Pricing
+          </button>
+        ) : (
+          <Link
+            href="/pricing"
+            className="hidden sm:flex px-3 py-1.5 text-sm transition-colors rounded-full hover:bg-white/5"
+            style={{ color: pathname === "/pricing" ? "white" : "rgba(255,255,255,0.5)" }}
+          >
+            Pricing
+          </Link>
+        )}
         <button className="hidden sm:flex px-3 py-1.5 text-sm text-zinc-400 hover:text-white transition-colors rounded-full hover:bg-white/5">
           Sign In
         </button>
