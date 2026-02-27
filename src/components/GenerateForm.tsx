@@ -27,21 +27,25 @@ export default function GenerateForm({ externalPrompt }: { externalPrompt?: stri
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [aspect, setAspect] = useState<"16:9" | "1:1" | "9:16">("16:9");
-  const [barHeight, setBarHeight] = useState(200);
-  const [barWidth, setBarWidth] = useState<number | null>(null);
+  // Width only — drag shrinks from the default max, can never exceed it
+  const [barWidth, setBarWidth] = useState<number | null>(null); // null = full 900px default
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const dragStart = useRef({ x: 0, y: 0, h: 200, w: 0 });
+  const dragStart = useRef<{ x: number; startW: number; maxW: number }>({ x: 0, startW: 0, maxW: 900 });
 
   const handleResizeMouseDown = useCallback((e: React.MouseEvent) => {
     e.preventDefault();
-    const currentW = containerRef.current?.offsetWidth ?? 900;
-    dragStart.current = { x: e.clientX, y: e.clientY, h: barHeight, w: barWidth ?? currentW };
+    // Capture the current rendered width as both start and ceiling for this drag
+    const renderedW = containerRef.current?.offsetWidth ?? 900;
+    const MAX_W = renderedW; // can't go bigger than where we started
+    dragStart.current = { x: e.clientX, startW: renderedW, maxW: MAX_W };
     const onMove = (ev: MouseEvent) => {
-      const dx = ev.clientX - dragStart.current.x; // right = wider
-      setBarWidth(Math.min(1200, Math.max(360, dragStart.current.w + dx)));
+      const dx = ev.clientX - dragStart.current.x;
+      // drag left = shrink, drag right = blocked at original size
+      const next = Math.min(dragStart.current.maxW, Math.max(320, dragStart.current.startW + dx));
+      setBarWidth(next);
     };
     const onUp = () => {
       window.removeEventListener("mousemove", onMove);
@@ -49,7 +53,7 @@ export default function GenerateForm({ externalPrompt }: { externalPrompt?: stri
     };
     window.addEventListener("mousemove", onMove);
     window.addEventListener("mouseup", onUp);
-  }, [barHeight, barWidth]);
+  }, []);
 
   const handleFileChange = useCallback((file: File | null | undefined) => {
     if (!file) return;
@@ -263,7 +267,7 @@ export default function GenerateForm({ externalPrompt }: { externalPrompt?: stri
         </div>
 
         {/* ── Text input ── */}
-        <div className="px-6 pt-6 pb-3">
+        <div className="px-6 pt-5 pb-3">
           <textarea
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
@@ -276,7 +280,7 @@ export default function GenerateForm({ externalPrompt }: { externalPrompt?: stri
             placeholder="Describe your music visual..."
             className="w-full bg-transparent text-white placeholder-zinc-500 outline-none resize-none leading-relaxed"
             maxLength={500}
-            style={{ height: `${barHeight}px`, fontSize: "17px" }}
+            style={{ height: "90px", fontSize: "17px" }}
           />
         </div>
 
