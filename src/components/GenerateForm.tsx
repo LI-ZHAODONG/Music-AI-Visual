@@ -27,25 +27,33 @@ export default function GenerateForm({ externalPrompt }: { externalPrompt?: stri
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [aspect, setAspect] = useState<"16:9" | "1:1" | "9:16">("16:9");
-  // Width only — drag shrinks from the default max, can never exceed it
+  const [barHeight, setBarHeight] = useState(90);
   const [barWidth, setBarWidth] = useState<number | null>(null); // null = full 900px default
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const dragStart = useRef<{ x: number; startW: number; maxW: number }>({ x: 0, startW: 0, maxW: 900 });
+  const dragStart = useRef<{ x: number; y: number; startW: number; maxW: number; startH: number }>({
+    x: 0, y: 0, startW: 0, maxW: 900, startH: 90,
+  });
 
   const handleResizeMouseDown = useCallback((e: React.MouseEvent) => {
     e.preventDefault();
-    // Capture the current rendered width as both start and ceiling for this drag
     const renderedW = containerRef.current?.offsetWidth ?? 900;
-    const MAX_W = renderedW; // can't go bigger than where we started
-    dragStart.current = { x: e.clientX, startW: renderedW, maxW: MAX_W };
+    dragStart.current = {
+      x: e.clientX,
+      y: e.clientY,
+      startW: renderedW,
+      maxW: renderedW,   // width can only shrink, never exceed start
+      startH: barHeight,
+    };
     const onMove = (ev: MouseEvent) => {
       const dx = ev.clientX - dragStart.current.x;
-      // drag left = shrink, drag right = blocked at original size
-      const next = Math.min(dragStart.current.maxW, Math.max(320, dragStart.current.startW + dx));
-      setBarWidth(next);
+      const dy = dragStart.current.y - ev.clientY; // drag up = positive = taller
+      // Width: right blocked at initial, left shrinks
+      setBarWidth(Math.min(dragStart.current.maxW, Math.max(320, dragStart.current.startW + dx)));
+      // Height: free both ways (up = taller, down = shorter)
+      setBarHeight(Math.min(400, Math.max(60, dragStart.current.startH + dy)));
     };
     const onUp = () => {
       window.removeEventListener("mousemove", onMove);
@@ -53,7 +61,7 @@ export default function GenerateForm({ externalPrompt }: { externalPrompt?: stri
     };
     window.addEventListener("mousemove", onMove);
     window.addEventListener("mouseup", onUp);
-  }, []);
+  }, [barHeight]);
 
   const handleFileChange = useCallback((file: File | null | undefined) => {
     if (!file) return;
@@ -253,7 +261,7 @@ export default function GenerateForm({ externalPrompt }: { externalPrompt?: stri
         <div
           onMouseDown={handleResizeMouseDown}
           className="absolute top-0 right-0 z-10 w-9 h-9 flex items-end justify-start p-2 rounded-bl-xl rounded-tr-2xl select-none group"
-          style={{ cursor: "ew-resize", color: "rgba(255,255,255,0.22)" }}
+          style={{ cursor: "nwse-resize", color: "rgba(255,255,255,0.22)" }}
           title="Drag to resize"
         >
           <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" className="group-hover:text-white/50 transition-colors">
@@ -280,7 +288,7 @@ export default function GenerateForm({ externalPrompt }: { externalPrompt?: stri
             placeholder="Describe your music visual..."
             className="w-full bg-transparent text-white placeholder-zinc-500 outline-none resize-none leading-relaxed"
             maxLength={500}
-            style={{ height: "90px", fontSize: "17px" }}
+            style={{ height: `${barHeight}px`, fontSize: "17px" }}
           />
         </div>
 
