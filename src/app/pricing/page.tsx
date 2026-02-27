@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import Navbar from "@/components/Navbar";
 
 type BillingCycle = "yearly" | "monthly";
@@ -120,10 +121,28 @@ function CheckIcon({ included, onDark }: { included: boolean; onDark: boolean })
 
 export default function PricingPage() {
   const [billing, setBilling] = useState<BillingCycle>("yearly");
+  const router = useRouter();
 
   return (
     <div className="min-h-screen" style={{ background: "#0e0e0e" }}>
       <Navbar />
+
+      {/* ── Close button ── */}
+      <button
+        onClick={() => router.push("/")}
+        className="fixed top-4 right-4 z-50 w-8 h-8 flex items-center justify-center rounded-full transition-all hover:scale-110 active:scale-95"
+        style={{
+          background: "rgba(255,255,255,0.08)",
+          border: "1px solid rgba(255,255,255,0.12)",
+          color: "rgba(255,255,255,0.6)",
+        }}
+        title="Back to Create"
+      >
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
 
       <div className="pt-[80px] pb-28 px-4">
 
