@@ -286,7 +286,7 @@ export default function GenerateForm({ externalPrompt }: { externalPrompt?: stri
               }
             }}
             placeholder="Describe your music visual..."
-            className="w-full bg-transparent text-white placeholder-white outline-none resize-none leading-relaxed"
+            className="w-full bg-transparent text-white placeholder-white focus:placeholder-transparent outline-none resize-none leading-relaxed transition-colors"
             maxLength={500}
             style={{ height: `${barHeight}px`, fontSize: "17px", color: "#ffffff" }}
           />
