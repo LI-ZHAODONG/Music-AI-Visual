@@ -213,7 +213,7 @@ export default function GenerateForm({ externalPrompt }: { externalPrompt?: stri
     );
   }
 
-  /* ── Idle / Error — Artlist-style floating bar ── */
+  /* ── Idle / Error — floating prompt bar ── */
   return (
     <div className="w-full max-w-3xl">
       <div
@@ -226,231 +226,141 @@ export default function GenerateForm({ externalPrompt }: { externalPrompt?: stri
           boxShadow: "0 8px 48px rgba(0,0,0,0.75)",
         }}
       >
-        <div className="flex">
+        {/* ── Text input ── */}
+        <div className="px-4 pt-4 pb-2">
+          <textarea
+            value={prompt}
+            onChange={(e) => setPrompt(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey && canGenerate) {
+                e.preventDefault();
+                handleGenerate();
+              }
+            }}
+            placeholder="Describe your music visual..."
+            className="w-full bg-transparent text-white placeholder-zinc-600 text-sm outline-none resize-none leading-relaxed"
+            rows={2}
+            maxLength={500}
+            style={{ minHeight: "52px" }}
+          />
+        </div>
 
-          {/* ── Left icon strip ── */}
-          <div
-            className="flex flex-col items-center gap-1.5 px-2 py-3"
-            style={{ borderRight: "1px solid rgba(255,255,255,0.06)" }}
+        {/* Error message */}
+        {error && (
+          <p className="text-red-400/80 text-xs px-4 pb-2 flex items-center gap-1.5">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="8" x2="12" y2="12" />
+              <line x1="12" y1="16" x2="12.01" y2="16" />
+            </svg>
+            {error}
+          </p>
+        )}
+
+        {/* ── Bottom toolbar ── */}
+        <div
+          className="flex items-center gap-1.5 px-3 py-2"
+          style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}
+        >
+          {/* Upload image button */}
+          <button
+            onClick={() => fileInputRef.current?.click()}
+            className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium transition-colors hover:bg-white/10"
+            style={{
+              background: imagePreview ? "rgba(139,92,246,0.15)" : "rgba(255,255,255,0.07)",
+              color: imagePreview ? "#c4b5fd" : "rgba(255,255,255,0.55)",
+              border: imagePreview ? "1px solid rgba(139,92,246,0.35)" : "1px solid rgba(255,255,255,0.09)",
+            }}
+            title="Upload reference image"
           >
-            {/* Upload / preview button */}
-            <button
-              onClick={() => fileInputRef.current?.click()}
-              className="relative w-8 h-8 rounded-lg flex items-center justify-center transition-all hover:bg-white/10"
-              style={{ background: imagePreview ? "transparent" : "rgba(255,255,255,0.06)" }}
-              title="Upload image"
-            >
-              {imagePreview ? (
-                <img src={imagePreview} alt="" className="w-8 h-8 rounded-lg object-cover" />
-              ) : (
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.5)" strokeWidth="2" strokeLinecap="round">
-                  <rect x="3" y="3" width="18" height="18" rx="2" />
-                  <line x1="12" y1="8" x2="12" y2="16" />
-                  <line x1="8" y1="12" x2="16" y2="12" />
-                </svg>
-              )}
-            </button>
-
-            {/* Image icon */}
-            <button
-              className="w-8 h-8 rounded-lg flex items-center justify-center transition-all hover:bg-white/10"
-              style={{ background: "rgba(255,255,255,0.04)" }}
-              title="Image"
-            >
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.35)" strokeWidth="2" strokeLinecap="round">
+            {imagePreview ? (
+              <img src={imagePreview} alt="" className="w-3.5 h-3.5 rounded object-cover" />
+            ) : (
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                 <rect x="3" y="3" width="18" height="18" rx="2" />
-                <circle cx="8.5" cy="8.5" r="1.5" />
-                <polyline points="21 15 16 10 5 21" />
+                <line x1="12" y1="8" x2="12" y2="16" />
+                <line x1="8" y1="12" x2="16" y2="12" />
               </svg>
-            </button>
-
-            {/* Video icon */}
-            <button
-              className="w-8 h-8 rounded-lg flex items-center justify-center transition-all hover:bg-white/10"
-              style={{ background: "rgba(255,255,255,0.04)" }}
-              title="Video"
-            >
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.35)" strokeWidth="2" strokeLinecap="round">
-                <polygon points="5 3 19 12 5 21 5 3" />
-              </svg>
-            </button>
-
-            {/* Audio icon */}
-            <button
-              className="w-8 h-8 rounded-lg flex items-center justify-center transition-all hover:bg-white/10"
-              style={{ background: "rgba(255,255,255,0.04)" }}
-              title="Audio"
-            >
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.35)" strokeWidth="2" strokeLinecap="round">
-                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
-              </svg>
-            </button>
-          </div>
-
-          {/* ── Main input area ── */}
-          <div className="flex-1 flex flex-col min-w-0">
-
-            {/* Text input */}
-            <div className="flex-1 px-4 pt-3 pb-2">
-              <textarea
-                value={prompt}
-                onChange={(e) => setPrompt(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && !e.shiftKey && canGenerate) {
-                    e.preventDefault();
-                    handleGenerate();
-                  }
-                }}
-                placeholder="Describe your music visual..."
-                className="w-full bg-transparent text-white placeholder-zinc-600 text-sm outline-none resize-none leading-relaxed"
-                rows={2}
-                maxLength={500}
-                style={{ minHeight: "52px" }}
-              />
-            </div>
-
-            {/* Error message */}
-            {error && (
-              <p className="text-red-400/80 text-xs px-4 pb-1 flex items-center gap-1.5">
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <circle cx="12" cy="12" r="10" />
-                  <line x1="12" y1="8" x2="12" y2="12" />
-                  <line x1="12" y1="16" x2="12.01" y2="16" />
-                </svg>
-                {error}
-              </p>
             )}
+            {imagePreview ? "Image added" : "Add image"}
+          </button>
 
-            {/* Bottom toolbar */}
-            <div
-              className="flex items-center gap-1.5 px-3 py-2"
-              style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}
-            >
-              {/* Model chip */}
-              <button
-                className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium transition-colors"
-                style={{
-                  background: "rgba(255,255,255,0.07)",
-                  color: "rgba(255,255,255,0.65)",
-                  border: "1px solid rgba(255,255,255,0.09)",
-                }}
-              >
-                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
-                </svg>
-                Pika v2.2
-                <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                  <polyline points="6 9 12 15 18 9" />
-                </svg>
-              </button>
-
-              {/* Aspect ratio chip */}
-              <button
-                onClick={cycleAspect}
-                className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium transition-colors"
-                style={{
-                  background: "rgba(255,255,255,0.07)",
-                  color: "rgba(255,255,255,0.65)",
-                  border: "1px solid rgba(255,255,255,0.09)",
-                }}
-              >
-                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <rect x="3" y="3" width="18" height="18" rx="2" />
-                </svg>
-                {aspect}
-              </button>
-
-              {/* Quality chip */}
-              <button
-                className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium transition-colors"
-                style={{
-                  background: "rgba(255,255,255,0.07)",
-                  color: "rgba(255,255,255,0.65)",
-                  border: "1px solid rgba(255,255,255,0.09)",
-                }}
-              >
-                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-                </svg>
-                720p
-              </button>
-
-              {/* Count chip */}
-              <button
-                className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium transition-colors"
-                style={{
-                  background: "rgba(255,255,255,0.07)",
-                  color: "rgba(255,255,255,0.65)",
-                  border: "1px solid rgba(255,255,255,0.09)",
-                }}
-              >
-                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <rect x="3" y="3" width="7" height="7" rx="1" />
-                  <rect x="14" y="3" width="7" height="7" rx="1" />
-                  <rect x="3" y="14" width="7" height="7" rx="1" />
-                  <rect x="14" y="14" width="7" height="7" rx="1" />
-                </svg>
-                1 Video
-              </button>
-            </div>
-          </div>
-
-          {/* ── Right action column ── */}
-          <div
-            className="flex flex-col items-center justify-between px-2.5 py-3"
-            style={{ borderLeft: "1px solid rgba(255,255,255,0.06)" }}
+          {/* Model chip */}
+          <button
+            className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium"
+            style={{
+              background: "rgba(255,255,255,0.07)",
+              color: "rgba(255,255,255,0.55)",
+              border: "1px solid rgba(255,255,255,0.09)",
+            }}
           >
-            {/* Top: dismiss + expand */}
-            <div className="flex flex-col gap-1">
-              <button
-                onClick={reset}
-                className="w-6 h-6 flex items-center justify-center rounded-full text-zinc-600 hover:text-zinc-300 hover:bg-white/10 transition-colors"
-                title="Clear"
-              >
-                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                  <line x1="18" y1="6" x2="6" y2="18" />
-                  <line x1="6" y1="6" x2="18" y2="18" />
-                </svg>
-              </button>
-              <button
-                className="w-6 h-6 flex items-center justify-center rounded-full text-zinc-600 hover:text-zinc-300 hover:bg-white/10 transition-colors"
-                title="Expand"
-              >
-                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                  <polyline points="15 3 21 3 21 9" />
-                  <polyline points="9 21 3 21 3 15" />
-                  <line x1="21" y1="3" x2="14" y2="10" />
-                  <line x1="3" y1="21" x2="10" y2="14" />
-                </svg>
-              </button>
-            </div>
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+            </svg>
+            Pika v2.2
+          </button>
 
-            {/* Submit button */}
+          {/* Aspect ratio chip */}
+          <button
+            onClick={cycleAspect}
+            className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium transition-colors hover:bg-white/10"
+            style={{
+              background: "rgba(255,255,255,0.07)",
+              color: "rgba(255,255,255,0.55)",
+              border: "1px solid rgba(255,255,255,0.09)",
+            }}
+          >
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <rect x="3" y="3" width="18" height="18" rx="2" />
+            </svg>
+            {aspect}
+          </button>
+
+          {/* Spacer */}
+          <div className="flex-1" />
+
+          {/* Clear button */}
+          {(prompt || imagePreview) && (
             <button
-              onClick={handleGenerate}
-              disabled={!canGenerate}
-              className="w-8 h-8 rounded-full flex items-center justify-center transition-all active:scale-95"
-              style={{
-                background: canGenerate ? "white" : "rgba(255,255,255,0.18)",
-                cursor: canGenerate ? "pointer" : "not-allowed",
-                boxShadow: canGenerate ? "0 2px 12px rgba(255,255,255,0.2)" : "none",
-              }}
-              title="Generate"
+              onClick={reset}
+              className="w-6 h-6 flex items-center justify-center rounded-full text-zinc-600 hover:text-zinc-300 hover:bg-white/10 transition-colors"
+              title="Clear"
             >
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke={canGenerate ? "#111" : "rgba(255,255,255,0.35)"}
-                strokeWidth="2.5"
-                strokeLinecap="round"
-              >
-                <line x1="12" y1="19" x2="12" y2="5" />
-                <polyline points="5 12 12 5 19 12" />
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
               </svg>
             </button>
-          </div>
+          )}
+
+          {/* Submit button */}
+          <button
+            onClick={handleGenerate}
+            disabled={!canGenerate}
+            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all active:scale-95"
+            style={{
+              background: canGenerate
+                ? "linear-gradient(135deg, #7C3AED, #DB2777)"
+                : "rgba(255,255,255,0.1)",
+              color: canGenerate ? "white" : "rgba(255,255,255,0.3)",
+              cursor: canGenerate ? "pointer" : "not-allowed",
+              boxShadow: canGenerate ? "0 2px 16px rgba(124,58,237,0.45)" : "none",
+            }}
+            title="Generate"
+          >
+            <svg
+              width="11"
+              height="11"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+            >
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+            </svg>
+            Generate
+          </button>
         </div>
       </div>
 

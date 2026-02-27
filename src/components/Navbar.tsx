@@ -1,6 +1,11 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 export default function Navbar() {
+  const pathname = usePathname();
+
   return (
     <nav
       className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-5"
@@ -50,32 +55,41 @@ export default function Navbar() {
       >
         <Link
           href="/"
-          className="px-4 py-1.5 rounded-full text-sm font-medium transition-colors duration-150"
-          style={{ background: "rgba(255,255,255,0.12)", color: "white" }}
+          className="px-4 py-1.5 rounded-full text-sm font-medium transition-all duration-150"
+          style={{
+            background: pathname === "/" ? "rgba(255,255,255,0.14)" : "transparent",
+            color: pathname === "/" ? "white" : "rgba(255,255,255,0.45)",
+          }}
         >
-          AI
+          Create
         </Link>
         <Link
           href="/pricing"
-          className="px-4 py-1.5 rounded-full text-sm font-medium text-zinc-400 hover:text-white transition-colors duration-150"
+          className="px-4 py-1.5 rounded-full text-sm font-medium transition-all duration-150"
+          style={{
+            background: pathname === "/pricing" ? "rgba(255,255,255,0.14)" : "transparent",
+            color: pathname === "/pricing" ? "white" : "rgba(255,255,255,0.45)",
+          }}
         >
-          Price
+          Pricing
         </Link>
       </div>
 
       {/* ── Right actions ── */}
       <div className="flex items-center gap-1 flex-shrink-0">
-        <button className="hidden lg:flex px-3 py-1.5 text-sm text-zinc-400 hover:text-white transition-colors rounded-full hover:bg-white/5">
-          Enterprise
-        </button>
         <button className="hidden sm:flex px-3 py-1.5 text-sm text-zinc-400 hover:text-white transition-colors rounded-full hover:bg-white/5">
           Sign In
         </button>
         <button
           className="px-4 py-1.5 rounded-full text-sm font-bold transition-all hover:opacity-90 active:scale-95"
-          style={{ background: "#d4a017", color: "#111", letterSpacing: "-0.01em" }}
+          style={{
+            background: "linear-gradient(135deg, #7C3AED, #DB2777)",
+            color: "white",
+            letterSpacing: "-0.01em",
+            boxShadow: "0 0 20px rgba(124,58,237,0.35)",
+          }}
         >
-          Start Free Now
+          Start Free
         </button>
       </div>
     </nav>
