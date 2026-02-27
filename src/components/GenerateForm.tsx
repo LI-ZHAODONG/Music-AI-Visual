@@ -11,12 +11,6 @@ const STEP_LABELS: Record<string, string> = {
   processing: "Generating your video...",
 };
 
-const MIN_H = 80;
-const MAX_H = 400;
-const DEFAULT_H = 160;
-const MIN_W = 360;
-const MAX_W = 1100;
-
 export default function GenerateForm({ externalPrompt }: { externalPrompt?: string }) {
   const [prompt, setPrompt] = useState("");
 
@@ -33,37 +27,9 @@ export default function GenerateForm({ externalPrompt }: { externalPrompt?: stri
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [aspect, setAspect] = useState<"16:9" | "1:1" | "9:16">("16:9");
-  const [barHeight, setBarHeight] = useState(DEFAULT_H);
-  const [barWidth, setBarWidth] = useState<number | null>(null); // null = 100% of parent
 
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const dragStart = useRef({ x: 0, y: 0, h: DEFAULT_H, w: 0 });
-
-  const handleResizeMouseDown = useCallback((e: React.MouseEvent) => {
-    e.preventDefault();
-    const currentW = containerRef.current?.offsetWidth ?? 720;
-    dragStart.current = {
-      x: e.clientX,
-      y: e.clientY,
-      h: barHeight,
-      w: barWidth ?? currentW,
-    };
-
-    const onMove = (ev: MouseEvent) => {
-      const dy = dragStart.current.y - ev.clientY; // up = taller
-      const dx = ev.clientX - dragStart.current.x; // right = wider
-      setBarHeight((h) => Math.min(MAX_H, Math.max(MIN_H, dragStart.current.h + dy)));
-      setBarWidth(Math.min(MAX_W, Math.max(MIN_W, dragStart.current.w + dx)));
-    };
-    const onUp = () => {
-      window.removeEventListener("mousemove", onMove);
-      window.removeEventListener("mouseup", onUp);
-    };
-    window.addEventListener("mousemove", onMove);
-    window.addEventListener("mouseup", onUp);
-  }, [barHeight, barWidth]);
 
   const handleFileChange = useCallback((file: File | null | undefined) => {
     if (!file) return;
@@ -247,16 +213,9 @@ export default function GenerateForm({ externalPrompt }: { externalPrompt?: stri
 
   /* ── Idle / Error — floating prompt bar ── */
   return (
-    <div
-      style={{
-        width: barWidth ? `${barWidth}px` : "100%",
-        maxWidth: barWidth ? `${barWidth}px` : "860px",
-        transition: "max-width 0.1s",
-      }}
-    >
+    <div className="w-full" style={{ maxWidth: "900px" }}>
       <div
-        ref={containerRef}
-        className="rounded-2xl overflow-hidden relative"
+        className="rounded-2xl overflow-hidden"
         style={{
           background: "linear-gradient(160deg, rgba(12,5,22,0.45) 0%, rgba(10,5,18,0.45) 100%)",
           border: "1px solid rgba(139,92,246,0.3)",
@@ -265,26 +224,8 @@ export default function GenerateForm({ externalPrompt }: { externalPrompt?: stri
           boxShadow: "0 8px 48px rgba(0,0,0,0.5), 0 0 0 1px rgba(109,40,217,0.1), 0 0 80px rgba(109,40,217,0.18)",
         }}
       >
-        {/* ── Resize handle — top-right corner ── */}
-        <div
-          onMouseDown={handleResizeMouseDown}
-          className="absolute top-0 right-0 z-10 w-8 h-8 flex items-end justify-start p-1.5 rounded-bl-xl rounded-tr-2xl select-none group"
-          style={{ cursor: "nwse-resize", color: "rgba(255,255,255,0.2)" }}
-          title="Drag to resize"
-        >
-          {/* 3-dot diagonal resize dots */}
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" className="group-hover:text-white/50 transition-colors">
-            <circle cx="12" cy="2" r="1.5" />
-            <circle cx="7"  cy="7" r="1.5" />
-            <circle cx="12" cy="7" r="1.5" />
-            <circle cx="2"  cy="12" r="1.5" />
-            <circle cx="7"  cy="12" r="1.5" />
-            <circle cx="12" cy="12" r="1.5" />
-          </svg>
-        </div>
-
         {/* ── Text input ── */}
-        <div className="px-5 pt-5 pb-2">
+        <div className="px-6 pt-6 pb-3">
           <textarea
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
@@ -295,16 +236,16 @@ export default function GenerateForm({ externalPrompt }: { externalPrompt?: stri
               }
             }}
             placeholder="Describe your music visual..."
-            className="w-full bg-transparent text-white placeholder-zinc-600 text-sm outline-none resize-none leading-relaxed"
+            className="w-full bg-transparent text-white placeholder-zinc-500 outline-none resize-none leading-relaxed"
             maxLength={500}
-            style={{ height: `${barHeight}px`, minHeight: `${MIN_H}px` }}
+            style={{ height: "200px", fontSize: "17px" }}
           />
         </div>
 
         {/* Error message */}
         {error && (
-          <p className="text-red-400/80 text-xs px-5 pb-2 flex items-center gap-1.5">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <p className="text-red-400/80 text-sm px-6 pb-3 flex items-center gap-2">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <circle cx="12" cy="12" r="10" />
               <line x1="12" y1="8" x2="12" y2="12" />
               <line x1="12" y1="16" x2="12.01" y2="16" />
@@ -315,24 +256,24 @@ export default function GenerateForm({ externalPrompt }: { externalPrompt?: stri
 
         {/* ── Bottom toolbar ── */}
         <div
-          className="flex items-center gap-1.5 px-4 py-2.5"
+          className="flex items-center gap-2 px-5 py-3.5"
           style={{ borderTop: "1px solid rgba(139,92,246,0.15)" }}
         >
           {/* Upload image button */}
           <button
             onClick={() => fileInputRef.current?.click()}
-            className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium transition-colors hover:bg-white/10"
+            className="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-colors hover:bg-white/10"
             style={{
               background: imagePreview ? "rgba(139,92,246,0.15)" : "rgba(255,255,255,0.07)",
-              color: imagePreview ? "#c4b5fd" : "rgba(255,255,255,0.55)",
-              border: imagePreview ? "1px solid rgba(139,92,246,0.35)" : "1px solid rgba(255,255,255,0.09)",
+              color: imagePreview ? "#c4b5fd" : "rgba(255,255,255,0.6)",
+              border: imagePreview ? "1px solid rgba(139,92,246,0.35)" : "1px solid rgba(255,255,255,0.1)",
             }}
             title="Upload reference image"
           >
             {imagePreview ? (
-              <img src={imagePreview} alt="" className="w-3.5 h-3.5 rounded object-cover" />
+              <img src={imagePreview} alt="" className="w-4 h-4 rounded object-cover" />
             ) : (
-              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                 <rect x="3" y="3" width="18" height="18" rx="2" />
                 <line x1="12" y1="8" x2="12" y2="16" />
                 <line x1="8" y1="12" x2="16" y2="12" />
@@ -343,14 +284,14 @@ export default function GenerateForm({ externalPrompt }: { externalPrompt?: stri
 
           {/* Model chip */}
           <button
-            className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium"
+            className="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium"
             style={{
               background: "rgba(255,255,255,0.07)",
-              color: "rgba(255,255,255,0.55)",
-              border: "1px solid rgba(255,255,255,0.09)",
+              color: "rgba(255,255,255,0.6)",
+              border: "1px solid rgba(255,255,255,0.1)",
             }}
           >
-            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
             </svg>
             Pika v2.2
@@ -359,14 +300,14 @@ export default function GenerateForm({ externalPrompt }: { externalPrompt?: stri
           {/* Aspect ratio chip */}
           <button
             onClick={cycleAspect}
-            className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium transition-colors hover:bg-white/10"
+            className="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-colors hover:bg-white/10"
             style={{
               background: "rgba(255,255,255,0.07)",
-              color: "rgba(255,255,255,0.55)",
-              border: "1px solid rgba(255,255,255,0.09)",
+              color: "rgba(255,255,255,0.6)",
+              border: "1px solid rgba(255,255,255,0.1)",
             }}
           >
-            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <rect x="3" y="3" width="18" height="18" rx="2" />
             </svg>
             {aspect}
@@ -379,10 +320,10 @@ export default function GenerateForm({ externalPrompt }: { externalPrompt?: stri
           {(prompt || imagePreview) && (
             <button
               onClick={reset}
-              className="w-6 h-6 flex items-center justify-center rounded-full text-zinc-600 hover:text-zinc-300 hover:bg-white/10 transition-colors"
+              className="w-8 h-8 flex items-center justify-center rounded-full text-zinc-500 hover:text-zinc-300 hover:bg-white/10 transition-colors"
               title="Clear"
             >
-              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                 <line x1="18" y1="6" x2="6" y2="18" />
                 <line x1="6" y1="6" x2="18" y2="18" />
               </svg>
@@ -393,18 +334,18 @@ export default function GenerateForm({ externalPrompt }: { externalPrompt?: stri
           <button
             onClick={handleGenerate}
             disabled={!canGenerate}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all active:scale-95"
+            className="flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-bold transition-all active:scale-95"
             style={{
               background: canGenerate
                 ? "linear-gradient(135deg, #7C3AED, #DB2777)"
                 : "rgba(255,255,255,0.1)",
               color: canGenerate ? "white" : "rgba(255,255,255,0.3)",
               cursor: canGenerate ? "pointer" : "not-allowed",
-              boxShadow: canGenerate ? "0 2px 16px rgba(124,58,237,0.45)" : "none",
+              boxShadow: canGenerate ? "0 2px 20px rgba(124,58,237,0.5)" : "none",
             }}
             title="Generate"
           >
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
               <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
             </svg>
             Generate
