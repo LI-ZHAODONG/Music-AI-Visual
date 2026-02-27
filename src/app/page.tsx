@@ -13,6 +13,7 @@ type TileData = {
   grad: string;
   h: number;
   badge?: string;
+  type?: "video" | "image"; // defaults to "video" if videoUrl set, "image" otherwise
   videoUrl?: string;
   prompt?: string;
   model?: string;
@@ -20,252 +21,189 @@ type TileData = {
   duration?: string;
 };
 
-// Google public video CDN
 const G = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample";
-// MDN CC0 videos
 const M = "https://interactive-examples.mdn.mozilla.net/media/cc0-videos";
 
 const TILES: TileData[] = [
-  // 01 — Deep space orbital shuttle
-  {
-    grad: "linear-gradient(170deg,#060d1c 0%,#0b1e3e 45%,#050e1a 100%)",
-    h: 340, badge: "Kling 3.0",
-    videoUrl: `${G}/ForBiggerJoyrides.mp4`,
-    prompt: "Cinematic outer space shot on 35mm film. A NASA orbital shuttle — entire surface made from glossy inflatable pool-float vinyl. Soft air-filled seams, heat-welded ridges visible in harsh sunlight of low Earth orbit.",
-    model: "Kling 3.0", aspectRatio: "16:9", duration: "8 sec",
-  },
-  // 02 — Rainforest at dawn
-  {
-    grad: "linear-gradient(160deg,#0c1a05 0%,#1c3c0a 40%,#2d560e 70%,#1c3a0a 100%)",
-    h: 460, badge: "Pika 2.2",
-    videoUrl: `${G}/ForBiggerEscapes.mp4`,
-    prompt: "Lush Amazon jungle at dawn, golden shafts of light piercing ancient canopy. Macaws take flight in ultra-slow motion. Hyper-detailed dripping foliage, shallow depth of field, 4K National Geographic style.",
-    model: "Pika 2.2", aspectRatio: "9:16", duration: "5 sec",
-  },
-  // 03 — Volcano eruption macro
-  {
-    grad: "linear-gradient(150deg,#1c0e05 0%,#3e230a 50%,#5a3810 100%)",
-    h: 210, badge: "Pika 2.2",
-    videoUrl: `${G}/ForBiggerBlazes.mp4`,
-    prompt: "Volcanic eruption at golden hour seen through extreme macro lens. Molten lava rivers, red-hot ember particles drifting upward, shimmering heat distortion, cinematic orange grade.",
-    model: "Pika 2.2", aspectRatio: "1:1", duration: "5 sec",
-  },
-  // 04 — Neon peony unfurling
-  {
-    grad: "linear-gradient(135deg,#2c0622 0%,#7a1060 40%,#cc2e72 70%,#ff8ab0 100%)",
-    h: 185, badge: "Runway Gen-3",
-    videoUrl: `${M}/flower.mp4`,
-    prompt: "Extreme macro of a neon-pink peony petals unfurling in slow motion, dew drops catching studio strobe, electric-pink stamens glowing, black velvet background. 120fps Phantom camera.",
-    model: "Runway Gen-3", aspectRatio: "1:1", duration: "10 sec",
-  },
-  // 05 — Mythical lava creature
-  {
-    grad: "linear-gradient(160deg,#1c0606 0%,#4a1208 30%,#7c380a 60%,#3e2205 100%)",
-    h: 220, badge: "Kling 3.0",
-    videoUrl: `${G}/ForBiggerMeltdowns.mp4`,
-    prompt: "Mythical dragon-serpent emerging from molten lava, scales glowing deep crimson and orange. Volcanic island at dusk, magma splatter, dramatic rim lighting, epic 8K fantasy render.",
-    model: "Kling 3.0", aspectRatio: "16:9", duration: "8 sec",
-  },
-  // 06 — Sintel ice caves
-  {
-    grad: "linear-gradient(160deg,#050d1a 0%,#0c2040 40%,#183060 70%,#0a1828 100%)",
-    h: 395, badge: "Sora",
-    videoUrl: `${G}/Sintel.mp4`,
-    prompt: "Towering ice cave walls glowing pale blue, frozen dragon suspended mid-flight inside crystal formations, a lone warrior silhouetted in a blizzard, hypercinematic fantasy.",
-    model: "Sora", aspectRatio: "21:9", duration: "10 sec",
-  },
-  // 07 — Primate jungle portrait
-  {
-    grad: "linear-gradient(160deg,#040d04 0%,#0c280c 30%,#184818 60%,#22601e 100%)",
-    h: 455, badge: "Pika 2.2",
-    videoUrl: `${G}/ForBiggerFun.mp4`,
-    prompt: "Rare silverback mountain gorilla in misty rainforest, intimate close-up portrait, bokeh canopy behind, morning rays on ultra-detailed fur, contemplative expression. National Geographic documentary.",
-    model: "Pika 2.2", aspectRatio: "9:16", duration: "5 sec",
-  },
-  // 08 — Cyberpunk neon portrait
-  {
-    grad: "linear-gradient(160deg,#060e1c 0%,#0a2238 50%,#0a3045 100%)",
-    h: 230, badge: "Kling 3.0",
-    videoUrl: `${G}/SubaruOutbackOnStreetAndDirt.mp4`,
-    prompt: "Cyberpunk street portrait, face bathed in teal neon from a kanji sign, rain-soaked reflection below. Extreme teal-magenta split-grade, Blade Runner 2049 atmosphere.",
-    model: "Kling 3.0", aspectRatio: "9:16", duration: "8 sec",
-  },
-  // 09 — Desert rally dust
-  {
-    grad: "linear-gradient(160deg,#1c0900 0%,#3c1a00 30%,#602e00 60%,#804400 100%)",
-    h: 195, badge: "Runway Gen-3",
-    videoUrl: `${G}/WeAreGoingOnBullrun.mp4`,
-    prompt: "Dakar Rally car exploding through red Saharan dust at golden hour, wall of dust backlit like fire, low-angle 10mm lens, shockwave visible in the air.",
-    model: "Runway Gen-3", aspectRatio: "16:9", duration: "8 sec",
-  },
-  // 10 — Big Buck Bunny enchanted meadow
-  {
-    grad: "linear-gradient(160deg,#061206 0%,#0c2210 40%,#143018 70%,#0a1a0c 100%)",
-    h: 300, badge: "Pika 2.2",
-    videoUrl: `${G}/BigBuckBunny.mp4`,
-    prompt: "Enchanted giant meadow at sunrise, oversized cartoon rabbit waking among 3-metre flowers, bioluminescent butterflies, soft Pixar-style lighting, magical realism.",
-    model: "Pika 2.2", aspectRatio: "16:9", duration: "5 sec",
-  },
-  // 11 — Midnight city light trails
-  {
-    grad: "linear-gradient(160deg,#0a080e 0%,#181028 40%,#241840 100%)",
-    h: 215, badge: "Pika 2.2",
-    videoUrl: `${G}/WhatCarCanDo.mp4`,
-    prompt: "Overhead drone shot of midnight Tokyo, 30-second light trail exposure condensed to 5 seconds, neon kanji reflections on rain-soaked asphalt, hyperreal colour grade.",
-    model: "Pika 2.2", aspectRatio: "16:9", duration: "5 sec",
-  },
-  // 12 — Sci-fi laboratory
-  {
-    grad: "linear-gradient(160deg,#04100e 0%,#062820 40%,#0a4030 70%,#062818 100%)",
-    h: 260, badge: "Sora",
-    videoUrl: `${G}/TearsOfSteel.mp4`,
-    prompt: "Dystopian bioscience lab, bioluminescent organisms in towering glass tanks, android scientist drifting in zero-g, holographic genome maps rotating, electric blue ambient light.",
-    model: "Sora", aspectRatio: "21:9", duration: "10 sec",
-  },
-  // 13 — Outdoor summer scene
-  {
-    grad: "linear-gradient(160deg,#1a0610 0%,#3a1028 40%,#6a2050 70%,#8c3060 100%)",
-    h: 175, badge: "Runway Gen-3",
-    videoUrl: `${M}/friday.mp4`,
-    prompt: "Cherry blossom festival in full bloom, petals swirling in slow motion in a Japanese street, lanterns glowing gold above the crowd, extreme wide-angle 8mm fisheye lens.",
-    model: "Runway Gen-3", aspectRatio: "9:16", duration: "8 sec",
-  },
-  // 14 — Mountain hairpin driving
-  {
-    grad: "linear-gradient(160deg,#141410 0%,#282818 40%,#3c3820 100%)",
-    h: 200, badge: "Runway Gen-3",
-    videoUrl: `${G}/VolkswagenGTIReview.mp4`,
-    prompt: "Porsche 911 on Stelvio Pass hairpins at 4am, headlight beams sweeping across sheer cliffs, mist rising from valleys, motion-blur tyres, cinematic automotive film.",
-    model: "Runway Gen-3", aspectRatio: "16:9", duration: "8 sec",
-  },
-  // 15 — Elephant Dream surreal
-  {
-    grad: "linear-gradient(160deg,#12061c 0%,#2c0e3e 50%,#481560 100%)",
-    h: 280, badge: "Kling 3.0",
-    videoUrl: `${G}/ElephantsDream.mp4`,
-    prompt: "Surreal mechanical dreamscape, gears the size of cathedrals rotating inside a creature made of clockwork and fog, two figures dwarfed by impossible machinery, Escher-like.",
-    model: "Kling 3.0", aspectRatio: "16:9", duration: "8 sec",
-  },
-  // 16 — Storm lightning supercell
-  {
-    grad: "linear-gradient(170deg,#080810 0%,#10101c 30%,#18182a 60%,#0c0c18 100%)",
-    h: 350, badge: "Sora",
-    videoUrl: `${G}/ForBiggerMeltdowns.mp4`,
-    prompt: "Supercell thunderstorm in the Great Plains shot from inside a tornado intercept vehicle. Lightning strikes in 8K, wall cloud rotating at 240fps, green tinted sky, chaser perspective.",
-    model: "Sora", aspectRatio: "21:9", duration: "10 sec",
-  },
-  // 17 — Ancient redwood bioluminescent
-  {
-    grad: "linear-gradient(160deg,#060e06 0%,#0e1e0c 40%,#162a14 70%,#0c180a 100%)",
-    h: 240, badge: "Pika 2.2",
-    videoUrl: `${G}/ForBiggerEscapes.mp4`,
-    prompt: "Ancient 2000-year redwood forest after midnight, thousands of bioluminescent mushrooms carpeting the forest floor in cyan-blue, god rays of moonlight, supernatural silence.",
-    model: "Pika 2.2", aspectRatio: "9:16", duration: "5 sec",
-  },
-  // 18 — Zero-gravity paint pour
-  {
-    grad: "linear-gradient(135deg,#0e0418 0%,#220c40 40%,#3a1468 70%,#180630 100%)",
-    h: 195, badge: "Kling 3.0",
-    videoUrl: `${G}/ForBiggerJoyrides.mp4`,
-    prompt: "Paint poured in a zero-gravity ISS module, liquid pigments in violet, cobalt and neon-green spiralling into perfect spheres that then collide, 1000fps macro photography.",
-    model: "Kling 3.0", aspectRatio: "1:1", duration: "8 sec",
-  },
-  // 19 — Blooming velvet rose
-  {
-    grad: "linear-gradient(160deg,#1c0512 0%,#4a1030 50%,#701a42 100%)",
-    h: 270, badge: "Pika 2.2",
-    videoUrl: `${M}/flower.mp4`,
-    prompt: "A single blood-red rose blooming on loop from bud to full petals in 5 seconds, extreme 4K macro, every vein visible, black background, jewellery commercial lighting.",
-    model: "Pika 2.2", aspectRatio: "1:1", duration: "5 sec",
-  },
-  // 20 — Himalayan alpenglow timelapse
-  {
-    grad: "linear-gradient(160deg,#14101c 0%,#281c30 40%,#3c2840 70%,#281820 100%)",
-    h: 310, badge: "Sora",
-    videoUrl: `${G}/SubaruOutbackOnStreetAndDirt.mp4`,
-    prompt: "4K time-lapse of K2 north face at sunrise, pink alpenglow racing down 8611m of ice, clouds boiling below in fast motion, prayer flags blurred by wind, 50mm anamorphic lens.",
-    model: "Sora", aspectRatio: "21:9", duration: "10 sec",
-  },
-  // 21 — Underwater wave lip
-  {
-    grad: "linear-gradient(160deg,#020c18 0%,#041c34 40%,#063050 70%,#021020 100%)",
-    h: 210, badge: "Runway Gen-3",
-    videoUrl: `${G}/ForBiggerBlazes.mp4`,
-    prompt: "POV inside the barrel of a 20-foot Pipeline wave, sun refracting through turquoise lip above, foam cascade in ultra-slow motion, drone hover at sea surface, surreal aquatic cinema.",
-    model: "Runway Gen-3", aspectRatio: "16:9", duration: "8 sec",
-  },
-  // 22 — Coachella festival aerial
-  {
-    grad: "linear-gradient(160deg,#100818 0%,#201030 40%,#301848 70%,#180c28 100%)",
-    h: 230, badge: "Pika 2.2",
-    videoUrl: `${G}/WeAreGoingOnBullrun.mp4`,
-    prompt: "Coachella from a 200m drone, 80,000 phone flashlights pulsing to the bass drop, laser grids cutting through smoke, stage pyrotechnics bursting 50m, hyper-real festival drone film.",
-    model: "Pika 2.2", aspectRatio: "16:9", duration: "5 sec",
-  },
-  // 23 — Wheat field golden hour
-  {
-    grad: "linear-gradient(160deg,#1c1404 0%,#382808 40%,#503c10 70%,#382808 100%)",
-    h: 185, badge: "Runway Gen-3",
-    videoUrl: `${G}/ForBiggerFun.mp4`,
-    prompt: "Infinite wheat field at golden hour, wind rippling through like a golden ocean, lone sunflower 3× taller than everything else glowing like a second sun, 8K ultra-wide.",
-    model: "Runway Gen-3", aspectRatio: "16:9", duration: "8 sec",
-  },
-  // 24 — Android awakening
-  {
-    grad: "linear-gradient(160deg,#0c0c0e 0%,#141418 40%,#1c1c22 70%,#101012 100%)",
-    h: 290, badge: "Kling 3.0",
-    videoUrl: `${G}/TearsOfSteel.mp4`,
-    prompt: "Android face extreme close-up, synthetic skin peeling back to reveal titanium lattice beneath. Eyes slowly dilate to reveal rotating clockwork irises, warm macro lens, fog of condensation.",
-    model: "Kling 3.0", aspectRatio: "9:16", duration: "8 sec",
-  },
-  // 25 — Neon jellyfish abyss
-  {
-    grad: "linear-gradient(160deg,#04060e 0%,#080c20 40%,#0c1238 70%,#060a1c 100%)",
-    h: 250, badge: "Pika 2.2",
-    videoUrl: `${G}/ElephantsDream.mp4`,
-    prompt: "School of bioluminescent jellyfish 2 metres wide descending into the Mariana Trench, each pulse of light triggering a chain reaction of colour, pressure bubbles rising, zero sound.",
-    model: "Pika 2.2", aspectRatio: "9:16", duration: "5 sec",
-  },
-  // 26 — Japanese maple autumn
-  {
-    grad: "linear-gradient(160deg,#180c04 0%,#301808 40%,#482810 70%,#301808 100%)",
-    h: 220, badge: "Pika 2.2",
-    videoUrl: `${G}/ForBiggerMeltdowns.mp4`,
-    prompt: "First-person glide through Kyoto Japanese maple grove at peak koyo, 1000 leaves falling simultaneously in slow motion, each leaf perfectly sharp, amber-crimson tunnel of fire.",
-    model: "Pika 2.2", aspectRatio: "9:16", duration: "5 sec",
-  },
-  // 27 — Brutalist architecture monochrome
-  {
-    grad: "linear-gradient(160deg,#0c0c0c 0%,#141414 40%,#1c1c1c 70%,#101010 100%)",
-    h: 175, badge: "Runway Gen-3",
-    videoUrl: `${M}/friday.mp4`,
-    prompt: "Monochrome drone flythrough of brutalist concrete megastructure, light-and-shadow geometry shifting as camera glides, Zaha Hadid scale, Tarkovsky atmosphere, grain-heavy 16mm look.",
-    model: "Runway Gen-3", aspectRatio: "16:9", duration: "8 sec",
-  },
-  // 28 — Milky Way galactic core
-  {
-    grad: "linear-gradient(160deg,#06040e 0%,#0e0820 40%,#180c38 70%,#0c0618 100%)",
-    h: 400, badge: "Sora",
-    videoUrl: `${G}/WhatCarCanDo.mp4`,
-    prompt: "Milky Way galactic core rising over Atacama Desert in 4K, 30 million stars tracked with a star-tracker, meteor shower tearing through frame, foreground telescope silhouette.",
-    model: "Sora", aspectRatio: "21:9", duration: "10 sec",
-  },
-  // 29 — Crystal selenite cave
-  {
-    grad: "linear-gradient(160deg,#040e14 0%,#082030 40%,#0c3048 70%,#061828 100%)",
-    h: 230, badge: "Kling 3.0",
-    videoUrl: `${G}/Sintel.mp4`,
-    prompt: "Naica crystal cave, 12-metre selenite columns glowing pale gold, explorer in hazmat suit tiny by comparison, 65°C air shimmering, hyper-detailed mineral textures, documentary lighting.",
-    model: "Kling 3.0", aspectRatio: "16:9", duration: "8 sec",
-  },
-  // 30 — Hypercar wet track night
-  {
-    grad: "linear-gradient(160deg,#100808 0%,#200c0c 40%,#301010 70%,#180808 100%)",
-    h: 195, badge: "Runway Gen-3",
-    videoUrl: `${G}/VolkswagenGTIReview.mp4`,
-    prompt: "Lamborghini Revuelto on Nürburgring at 3am, tyres spraying rain 10 metres, headlights catching track-side barriers, onboard helmet-cam, cinematic F1 broadcast grade.",
-    model: "Runway Gen-3", aspectRatio: "16:9", duration: "8 sec",
-  },
+  // 01 VIDEO — Inflatable vinyl spacecraft
+  { grad: "radial-gradient(ellipse at 40% 30%, #1a3a6e 0%, #0a1428 60%, #050a14 100%)",
+    h: 340, badge: "Kling 3.0", type: "video", videoUrl: `${G}/ForBiggerJoyrides.mp4`,
+    prompt: "NASA orbital shuttle made entirely from glossy inflatable pool-float vinyl. Soft puffy seams, heat-welded ridges, floating above Earth on 35mm film. Absurd hyper-realistic CGI.",
+    model: "Kling 3.0", aspectRatio: "16:9", duration: "10 sec" },
+
+  // 02 VIDEO — Amazon jungle animals wearing sunglasses
+  { grad: "radial-gradient(ellipse at 50% 80%, #1a4a0a 0%, #0a2206 60%, #040e03 100%)",
+    h: 460, badge: "Pika 2.2", type: "video", videoUrl: `${G}/ForBiggerEscapes.mp4`,
+    prompt: "A raccoon, a deer, and a goose crammed in a convertible car wearing oversized sunglasses, speeding through the Amazon jungle, fur blowing in the wind, chaotic joy.",
+    model: "Pika 2.2", aspectRatio: "9:16", duration: "10 sec" },
+
+  // 03 VIDEO — Lava eruption macro
+  { grad: "radial-gradient(ellipse at 50% 60%, #f97316 0%, #7c2d12 50%, #1c0a04 100%)",
+    h: 210, badge: "Pika 2.2", type: "video", videoUrl: `${G}/ForBiggerBlazes.mp4`,
+    prompt: "Ultra-macro volcanic eruption, lava rivers 1mm wide, ember sparks the size of planets at this scale, heat shimmer bending reality, Phantom camera 1000fps.",
+    model: "Pika 2.2", aspectRatio: "1:1", duration: "10 sec" },
+
+  // 04 IMAGE — Aurora borealis over alien ocean
+  { grad: "radial-gradient(ellipse at 50% 0%, rgba(16,185,129,0.95) 0%, transparent 55%), radial-gradient(ellipse at 20% 60%, rgba(109,40,217,0.9) 0%, transparent 50%), radial-gradient(ellipse at 80% 40%, rgba(8,145,178,0.85) 0%, transparent 50%), #010a05",
+    h: 290, badge: "Sora", type: "image",
+    prompt: "Aurora borealis 100x brighter than real, reflected in a purple alien ocean, two moons visible, bioluminescent creatures surfacing, colours bleeding into the horizon.",
+    model: "Sora", aspectRatio: "21:9", duration: "10 sec" },
+
+  // 05 VIDEO — Dragon serpent from molten lava
+  { grad: "radial-gradient(ellipse at 50% 70%, #ea580c 0%, #7f1d1d 50%, #1c0604 100%)",
+    h: 220, badge: "Kling 3.0", type: "video", videoUrl: `${G}/ForBiggerMeltdowns.mp4`,
+    prompt: "A colossal fire dragon made of liquid magma erupts from an active volcano, scales dripping orange lava, wingspan blotting out the sunset, 8K fantasy epic.",
+    model: "Kling 3.0", aspectRatio: "16:9", duration: "10 sec" },
+
+  // 06 VIDEO — Fantasy ice dragon warrior
+  { grad: "radial-gradient(ellipse at 50% 50%, #1e40af 0%, #0c1a4a 60%, #050a20 100%)",
+    h: 395, badge: "Sora", type: "video", videoUrl: `${G}/Sintel.mp4`,
+    prompt: "Lone warrior riding a 50-metre ice dragon through a blizzard, crystalline palace shattering below, lightning and snow merging, ultra-cinematic 12K IMAX scale.",
+    model: "Sora", aspectRatio: "21:9", duration: "10 sec" },
+
+  // 07 VIDEO — Toy-like stuffed monkey in forest
+  { grad: "radial-gradient(ellipse at 50% 40%, #16a34a 0%, #052e16 60%, #020e06 100%)",
+    h: 455, badge: "Pika 2.2", type: "video", videoUrl: `${G}/ForBiggerFun.mp4`,
+    prompt: "A hyper-real stuffed toy monkey with giant glass eyes and plush fur hanging from a rainforest tree, birds flying around it, photorealistic yet obviously a toy.",
+    model: "Pika 2.2", aspectRatio: "9:16", duration: "10 sec" },
+
+  // 08 VIDEO — Woman with mechanical jaw implant
+  { grad: "radial-gradient(ellipse at 50% 30%, #0891b2 0%, #0c2a3a 60%, #030e14 100%)",
+    h: 230, badge: "Kling 3.0", type: "video", videoUrl: `${G}/SubaruOutbackOnStreetAndDirt.mp4`,
+    prompt: "Close-up portrait of a woman, lower jaw replaced with chrome mechanical device housing spinning gears and neon-yellow orbs, rain-soaked dark street behind her, cyberpunk.",
+    model: "Kling 3.0", aspectRatio: "9:16", duration: "10 sec" },
+
+  // 09 VIDEO — Desert rally car dust wall
+  { grad: "radial-gradient(ellipse at 50% 80%, #d97706 0%, #78350f 50%, #1c0a02 100%)",
+    h: 195, badge: "Runway Gen-3", type: "video", videoUrl: `${G}/WeAreGoingOnBullrun.mp4`,
+    prompt: "Rally car explodes through a wall of red Saharan dust at 200 km/h, shockwave visible, dust particles suspended in super-slow-motion at 10,000fps, backlit by dying sun.",
+    model: "Runway Gen-3", aspectRatio: "16:9", duration: "10 sec" },
+
+  // 10 IMAGE — Psychedelic chromatic spectrum explosion
+  { grad: "linear-gradient(135deg, #ef4444 0%, #f97316 12%, #eab308 25%, #22c55e 37%, #06b6d4 50%, #3b82f6 62%, #8b5cf6 75%, #ec4899 88%, #ef4444 100%)",
+    h: 300, badge: "Stable Diffusion", type: "image",
+    prompt: "Pure chromatic energy explosion, every colour of the visible spectrum radiating outward from a singularity, fractal geometry at infinite zoom, hyper-saturated abstract AI art.",
+    model: "Stable Diffusion", aspectRatio: "1:1", duration: "10 sec" },
+
+  // 11 VIDEO — Midnight Tokyo light trails
+  { grad: "radial-gradient(ellipse at 50% 50%, #6d28d9 0%, #1e0a4a 60%, #080212 100%)",
+    h: 215, badge: "Pika 2.2", type: "video", videoUrl: `${G}/WhatCarCanDo.mp4`,
+    prompt: "Midnight Tokyo, 100-second light trail exposure in 10 seconds, neon kanji dissolving into pure light, every car a streak of colour, overhead drone going hyper-speed.",
+    model: "Pika 2.2", aspectRatio: "16:9", duration: "10 sec" },
+
+  // 12 VIDEO — Android eye opening macro
+  { grad: "radial-gradient(ellipse at 50% 50%, #065f46 0%, #022c20 60%, #010c08 100%)",
+    h: 260, badge: "Sora", type: "video", videoUrl: `${G}/TearsOfSteel.mp4`,
+    prompt: "Android eye opening in extreme macro, pupil is a miniature city seen from orbit, iris is a spinning clockwork maze, synthetic eyelashes made of carbon nanotubes.",
+    model: "Sora", aspectRatio: "9:16", duration: "10 sec" },
+
+  // 13 VIDEO — Cherry blossom petal tornado
+  { grad: "radial-gradient(ellipse at 50% 30%, #f9a8d4 0%, #be185d 40%, #4a044e 80%, #12021a 100%)",
+    h: 175, badge: "Runway Gen-3", type: "video", videoUrl: `${M}/friday.mp4`,
+    prompt: "Cherry blossom petals forming a perfect tornado 50 metres tall in a Japanese street, pink walls of petals rotating clockwise, people frozen in awe at ground level.",
+    model: "Runway Gen-3", aspectRatio: "9:16", duration: "10 sec" },
+
+  // 14 VIDEO — Night hypercar Nürburgring
+  { grad: "radial-gradient(ellipse at 50% 80%, #b45309 0%, #451a03 50%, #120802 100%)",
+    h: 200, badge: "Runway Gen-3", type: "video", videoUrl: `${G}/VolkswagenGTIReview.mp4`,
+    prompt: "Lamborghini Revuelto at 3am on Nürburgring, rain spraying 10 metres sideways from tyres, tarmac reflecting the headlights like a mirror, helmet-cam POV, cinematic F1 grade.",
+    model: "Runway Gen-3", aspectRatio: "16:9", duration: "10 sec" },
+
+  // 15 VIDEO — Cathedral-scale surreal machinery
+  { grad: "radial-gradient(ellipse at 40% 40%, #7c3aed 0%, #2e1065 60%, #0d0520 100%)",
+    h: 280, badge: "Kling 3.0", type: "video", videoUrl: `${G}/ElephantsDream.mp4`,
+    prompt: "Gears the size of city blocks grinding inside a breathing mechanical god, two ant-sized humans visible on a gear tooth, steam, clockwork fractals at infinite scale, Escher.",
+    model: "Kling 3.0", aspectRatio: "16:9", duration: "10 sec" },
+
+  // 16 IMAGE — Neon portrait with alien jaw
+  { grad: "radial-gradient(ellipse at 50% 0%, rgba(236,72,153,0.95) 0%, transparent 55%), radial-gradient(ellipse at 30% 70%, rgba(124,58,237,0.9) 0%, transparent 50%), radial-gradient(ellipse at 80% 80%, rgba(6,182,212,0.8) 0%, transparent 45%), #0d0118",
+    h: 350, badge: "Pika 2.2", type: "image",
+    prompt: "Ultra-close portrait, face split between human and holographic projection, left eye real, right eye an orbiting galaxy, skin texture shifting between flesh and circuit board.",
+    model: "Pika 2.2", aspectRatio: "9:16", duration: "10 sec" },
+
+  // 17 VIDEO — Bioluminescent redwood forest
+  { grad: "radial-gradient(ellipse at 50% 80%, #06b6d4 0%, #0c4a5a 50%, #020e12 100%)",
+    h: 240, badge: "Pika 2.2", type: "video", videoUrl: `${G}/ForBiggerEscapes.mp4`,
+    prompt: "2000-year-old redwood forest at midnight, thousands of cyan-blue bioluminescent mushrooms, each tree glowing faintly, moonbeams catching spores floating like slow fireworks.",
+    model: "Pika 2.2", aspectRatio: "9:16", duration: "10 sec" },
+
+  // 18 VIDEO — Zero-gravity paint collision
+  { grad: "radial-gradient(ellipse at 30% 40%, #8b5cf6 0%, transparent 50%), radial-gradient(ellipse at 70% 60%, #ec4899 0%, transparent 50%), radial-gradient(ellipse at 50% 80%, #06b6d4 0%, transparent 40%), #0a0218",
+    h: 195, badge: "Kling 3.0", type: "video", videoUrl: `${G}/ForBiggerJoyrides.mp4`,
+    prompt: "Paint poured in zero gravity, violet, cobalt, neon-green liquid spheres forming and colliding at 1000fps, colour explosions radiating shockwaves, total abstract chaos.",
+    model: "Kling 3.0", aspectRatio: "1:1", duration: "10 sec" },
+
+  // 19 VIDEO — Blood rose macro bloom
+  { grad: "radial-gradient(ellipse at 50% 50%, #be123c 0%, #4c0519 60%, #12010a 100%)",
+    h: 270, badge: "Pika 2.2", type: "video", videoUrl: `${M}/flower.mp4`,
+    prompt: "Blood-red rose blooming from bud to full bloom in 10 seconds, 8K macro, every micro-vein lit separately, black void background, liquid drops flying off petals on opening.",
+    model: "Pika 2.2", aspectRatio: "1:1", duration: "10 sec" },
+
+  // 20 IMAGE — Molten gold creature
+  { grad: "radial-gradient(ellipse at 50% 60%, rgba(251,191,36,0.98) 0%, rgba(234,88,12,0.95) 35%, rgba(153,27,27,0.8) 60%, transparent 80%), radial-gradient(ellipse at 50% 0%, rgba(254,240,138,0.6) 0%, transparent 40%), #080200",
+    h: 310, badge: "Kling 3.0", type: "image",
+    prompt: "A humanoid creature made entirely of liquid gold, stepping out of a forge, golden droplets flying, every surface mirror-reflective, 8K hyper-real fantasy concept art.",
+    model: "Kling 3.0", aspectRatio: "9:16", duration: "10 sec" },
+
+  // 21 VIDEO — Wave barrel POV
+  { grad: "radial-gradient(ellipse at 50% 0%, #0ea5e9 0%, #0c4a72 50%, #020e18 100%)",
+    h: 210, badge: "Runway Gen-3", type: "video", videoUrl: `${G}/ForBiggerBlazes.mp4`,
+    prompt: "POV surfing inside a 20-foot Pipeline wave barrel, sun refracting through turquoise water overhead, foam wall closing in, crystal-clear water, 4K underwater cinema.",
+    model: "Runway Gen-3", aspectRatio: "16:9", duration: "10 sec" },
+
+  // 22 VIDEO — Festival drone aerial
+  { grad: "radial-gradient(ellipse at 50% 50%, #6d28d9 0%, #1e0058 60%, #08001a 100%)",
+    h: 230, badge: "Pika 2.2", type: "video", videoUrl: `${G}/WeAreGoingOnBullrun.mp4`,
+    prompt: "Coachella 200m aerial, 80,000 phone torches pulsing in perfect sync, laser grids forming sacred geometry, stage pyrotechnics creating phoenix shapes in smoke.",
+    model: "Pika 2.2", aspectRatio: "16:9", duration: "10 sec" },
+
+  // 23 IMAGE — Fire phoenix
+  { grad: "radial-gradient(ellipse at 50% 80%, rgba(249,115,22,0.98) 0%, rgba(220,38,38,0.95) 35%, transparent 65%), radial-gradient(ellipse at 50% 10%, rgba(253,224,71,0.85) 0%, transparent 45%), radial-gradient(ellipse at 30% 50%, rgba(217,119,6,0.7) 0%, transparent 40%), #0e0200",
+    h: 185, badge: "Stable Diffusion", type: "image",
+    prompt: "A phoenix the size of a skyscraper rising from a volcano crater, every feather made of living flame, ash cloud in its wake, screaming 10,000 degrees of orange-white.",
+    model: "Stable Diffusion", aspectRatio: "16:9", duration: "10 sec" },
+
+  // 24 VIDEO — Supercell tornado chaser
+  { grad: "radial-gradient(ellipse at 50% 40%, #374151 0%, #111827 60%, #030712 100%)",
+    h: 290, badge: "Sora", type: "video", videoUrl: `${G}/ForBiggerMeltdowns.mp4`,
+    prompt: "Inside a tornado intercept vehicle as a supercell forms above, wall cloud rotating at 240fps overhead, green-tinted sky, lightning every second, debris orbiting the funnel.",
+    model: "Sora", aspectRatio: "21:9", duration: "10 sec" },
+
+  // 25 VIDEO — Giant bioluminescent jellyfish
+  { grad: "radial-gradient(ellipse at 50% 30%, #38bdf8 0%, #0c4a72 50%, #020c18 100%)",
+    h: 250, badge: "Pika 2.2", type: "video", videoUrl: `${G}/ElephantsDream.mp4`,
+    prompt: "20-metre bioluminescent jellyfish descending into Mariana Trench, each pulse triggering chain reactions of neon light across 50 nearby jellyfish, silent abyss, godlike scale.",
+    model: "Pika 2.2", aspectRatio: "9:16", duration: "10 sec" },
+
+  // 26 VIDEO — Kyoto maple tunnel fire
+  { grad: "radial-gradient(ellipse at 50% 50%, #ea580c 0%, #7c2d12 50%, #1c0804 100%)",
+    h: 220, badge: "Pika 2.2", type: "video", videoUrl: `${G}/ForBiggerMeltdowns.mp4`,
+    prompt: "First-person glide through Kyoto maple grove, 10,000 crimson leaves falling simultaneously in ultra-slow motion, tunnel of living amber fire above, supernatural saturation.",
+    model: "Pika 2.2", aspectRatio: "9:16", duration: "10 sec" },
+
+  // 27 IMAGE — Ocean bioluminescence explosion
+  { grad: "radial-gradient(ellipse at 30% 70%, rgba(6,182,212,0.95) 0%, transparent 50%), radial-gradient(ellipse at 70% 30%, rgba(56,189,248,0.9) 0%, transparent 45%), radial-gradient(ellipse at 50% 50%, rgba(99,102,241,0.7) 0%, transparent 55%), radial-gradient(ellipse at 50% 100%, rgba(16,185,129,0.8) 0%, transparent 40%), #02040e",
+    h: 175, badge: "Runway Gen-3", type: "image",
+    prompt: "Midnight ocean bioluminescence overload, every wave glowing electric blue, sea creatures radiating cyan light visible 50 metres deep, moonlight mixing with living light.",
+    model: "Runway Gen-3", aspectRatio: "21:9", duration: "10 sec" },
+
+  // 28 VIDEO — Milky Way Atacama
+  { grad: "radial-gradient(ellipse at 50% 50%, #1e0a4a 0%, #08021a 60%, #010106 100%)",
+    h: 400, badge: "Sora", type: "video", videoUrl: `${G}/WhatCarCanDo.mp4`,
+    prompt: "Milky Way galactic core rising over Atacama in 4K, 30 million tracked stars, 5 meteors per minute, a single telescope silhouette, star-tracker making universe feel infinite.",
+    model: "Sora", aspectRatio: "21:9", duration: "10 sec" },
+
+  // 29 IMAGE — Crystal prism light split
+  { grad: "radial-gradient(ellipse at 20% 50%, rgba(167,243,208,0.9) 0%, transparent 45%), radial-gradient(ellipse at 80% 50%, rgba(186,230,253,0.9) 0%, transparent 45%), radial-gradient(ellipse at 50% 80%, rgba(253,186,116,0.7) 0%, transparent 40%), radial-gradient(ellipse at 50% 20%, rgba(255,255,255,0.5) 0%, transparent 30%), #020c10",
+    h: 230, badge: "Kling 3.0", type: "image",
+    prompt: "Naica crystal cave, 12-metre selenite columns refracting a single spotlight into all visible wavelengths simultaneously, explorer in hazmat suit, 65°C heat, mineral fantasy.",
+    model: "Kling 3.0", aspectRatio: "16:9", duration: "10 sec" },
+
+  // 30 VIDEO — Big Buck Bunny enchanted meadow
+  { grad: "radial-gradient(ellipse at 50% 60%, #16a34a 0%, #052e16 55%, #010e04 100%)",
+    h: 195, badge: "Runway Gen-3", type: "video", videoUrl: `${G}/BigBuckBunny.mp4`,
+    prompt: "Oversized cartoon rabbit waking in a meadow of 3-metre flowers, bioluminescent butterflies the size of eagles, Pixar lighting, every blade of grass impossibly detailed.",
+    model: "Runway Gen-3", aspectRatio: "16:9", duration: "10 sec" },
 ];
 
 type Tab = "inspiration" | "library";
@@ -411,7 +349,7 @@ function VideoModal({
             </div>
             <div>
               <p className="text-zinc-600 text-[11px] mb-1">File type</p>
-              <p className="text-zinc-300 text-xs font-medium">MP4</p>
+              <p className="text-zinc-300 text-xs font-medium">{tile.type === "image" ? "PNG" : "MP4"}</p>
             </div>
           </div>
 
@@ -493,20 +431,18 @@ function MasonryTile({ tile, onClick }: { tile: TileData; onClick: () => void })
         }}
       />
 
-      {/* Video badge — top right */}
-      {tile.videoUrl && (
-        <div
-          className="absolute top-2 right-2 px-2 py-0.5 rounded text-[11px] font-medium tracking-wide select-none"
-          style={{
-            background: "rgba(0,0,0,0.52)",
-            backdropFilter: "blur(8px)",
-            color: "rgba(255,255,255,0.82)",
-            border: "1px solid rgba(255,255,255,0.1)",
-          }}
-        >
-          Video
-        </div>
-      )}
+      {/* Media type badge — top right */}
+      <div
+        className="absolute top-2 right-2 px-2 py-0.5 rounded text-[11px] font-medium tracking-wide select-none"
+        style={{
+          background: "rgba(0,0,0,0.52)",
+          backdropFilter: "blur(8px)",
+          color: "rgba(255,255,255,0.82)",
+          border: "1px solid rgba(255,255,255,0.1)",
+        }}
+      >
+        {tile.type === "image" ? "Image" : "Video"}
+      </div>
 
       {/* Model badge — top left */}
       {tile.badge && (
@@ -522,29 +458,27 @@ function MasonryTile({ tile, onClick }: { tile: TileData; onClick: () => void })
       )}
 
       {/* Click-to-expand hint on hover */}
-      {tile.videoUrl && (
+      <div
+        className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"
+        style={{ background: "rgba(0,0,0,0.25)" }}
+      >
         <div
-          className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"
-          style={{ background: "rgba(0,0,0,0.25)" }}
+          className="flex items-center gap-2 px-4 py-2 rounded-full text-xs font-medium text-white"
+          style={{
+            background: "rgba(0,0,0,0.6)",
+            backdropFilter: "blur(12px)",
+            border: "1px solid rgba(255,255,255,0.2)",
+          }}
         >
-          <div
-            className="flex items-center gap-2 px-4 py-2 rounded-full text-xs font-medium text-white"
-            style={{
-              background: "rgba(0,0,0,0.6)",
-              backdropFilter: "blur(12px)",
-              border: "1px solid rgba(255,255,255,0.2)",
-            }}
-          >
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-              <polyline points="15 3 21 3 21 9" />
-              <polyline points="9 21 3 21 3 15" />
-              <line x1="21" y1="3" x2="14" y2="10" />
-              <line x1="3" y1="21" x2="10" y2="14" />
-            </svg>
-            View
-          </div>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+            <polyline points="15 3 21 3 21 9" />
+            <polyline points="9 21 3 21 3 15" />
+            <line x1="21" y1="3" x2="14" y2="10" />
+            <line x1="3" y1="21" x2="10" y2="14" />
+          </svg>
+          View
         </div>
-      )}
+      </div>
     </div>
   );
 }
@@ -619,7 +553,7 @@ export default function Home() {
               <MasonryTile
                 key={i}
                 tile={tile}
-                onClick={() => tile.videoUrl ? setSelectedTile(tile) : undefined}
+                onClick={() => setSelectedTile(tile)}
               />
             ))}
           </div>
