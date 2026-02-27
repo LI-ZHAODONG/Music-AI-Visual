@@ -11,9 +11,11 @@ const STEP_LABELS: Record<string, string> = {
   processing: "Generating your video...",
 };
 
-const MIN_BAR_HEIGHT = 80;
-const MAX_BAR_HEIGHT = 320;
-const DEFAULT_BAR_HEIGHT = 110;
+const MIN_H = 80;
+const MAX_H = 400;
+const DEFAULT_H = 160;
+const MIN_W = 360;
+const MAX_W = 1100;
 
 export default function GenerateForm({ externalPrompt }: { externalPrompt?: string }) {
   const [prompt, setPrompt] = useState("");
@@ -21,32 +23,39 @@ export default function GenerateForm({ externalPrompt }: { externalPrompt?: stri
   useEffect(() => {
     if (externalPrompt) {
       setPrompt(externalPrompt);
-      // Scroll into view so user sees the pre-filled bar
       window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
     }
   }, [externalPrompt]);
+
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [status, setStatus] = useState<Status>("idle");
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [aspect, setAspect] = useState<"16:9" | "1:1" | "9:16">("16:9");
-  const [barHeight, setBarHeight] = useState(DEFAULT_BAR_HEIGHT);
+  const [barHeight, setBarHeight] = useState(DEFAULT_H);
+  const [barWidth, setBarWidth] = useState<number | null>(null); // null = 100% of parent
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const dragStartY = useRef<number>(0);
-  const dragStartH = useRef<number>(DEFAULT_BAR_HEIGHT);
+  const dragStart = useRef({ x: 0, y: 0, h: DEFAULT_H, w: 0 });
 
   const handleResizeMouseDown = useCallback((e: React.MouseEvent) => {
     e.preventDefault();
-    dragStartY.current = e.clientY;
-    dragStartH.current = barHeight;
+    const currentW = containerRef.current?.offsetWidth ?? 720;
+    dragStart.current = {
+      x: e.clientX,
+      y: e.clientY,
+      h: barHeight,
+      w: barWidth ?? currentW,
+    };
 
     const onMove = (ev: MouseEvent) => {
-      const delta = dragStartY.current - ev.clientY; // drag up = taller
-      const next = Math.min(MAX_BAR_HEIGHT, Math.max(MIN_BAR_HEIGHT, dragStartH.current + delta));
-      setBarHeight(next);
+      const dy = dragStart.current.y - ev.clientY; // up = taller
+      const dx = ev.clientX - dragStart.current.x; // right = wider
+      setBarHeight((h) => Math.min(MAX_H, Math.max(MIN_H, dragStart.current.h + dy)));
+      setBarWidth(Math.min(MAX_W, Math.max(MIN_W, dragStart.current.w + dx)));
     };
     const onUp = () => {
       window.removeEventListener("mousemove", onMove);
@@ -54,7 +63,7 @@ export default function GenerateForm({ externalPrompt }: { externalPrompt?: stri
     };
     window.addEventListener("mousemove", onMove);
     window.addEventListener("mouseup", onUp);
-  }, [barHeight]);
+  }, [barHeight, barWidth]);
 
   const handleFileChange = useCallback((file: File | null | undefined) => {
     if (!file) return;
@@ -163,9 +172,7 @@ export default function GenerateForm({ externalPrompt }: { externalPrompt?: stri
             className="w-10 h-10 rounded-full mx-auto mb-4 animate-spin"
             style={{ border: "2px solid rgba(168,85,247,0.15)", borderTop: "2px solid #A855F7" }}
           />
-          <p className="text-white font-medium text-sm mb-1">
-            {STEP_LABELS[status]}
-          </p>
+          <p className="text-white font-medium text-sm mb-1">{STEP_LABELS[status]}</p>
           <p className="text-zinc-600 text-xs">
             {status === "processing" ? "Usually takes 30–60 seconds." : "Hang tight…"}
           </p>
@@ -240,33 +247,44 @@ export default function GenerateForm({ externalPrompt }: { externalPrompt?: stri
 
   /* ── Idle / Error — floating prompt bar ── */
   return (
-    <div className="w-full max-w-3xl">
+    <div
+      style={{
+        width: barWidth ? `${barWidth}px` : "100%",
+        maxWidth: barWidth ? `${barWidth}px` : "860px",
+        transition: "max-width 0.1s",
+      }}
+    >
       <div
+        ref={containerRef}
         className="rounded-2xl overflow-hidden relative"
         style={{
-          background: "linear-gradient(160deg, rgba(14,7,24,0.72) 0%, rgba(12,7,20,0.72) 100%)",
-          border: "1px solid rgba(139,92,246,0.28)",
-          backdropFilter: "blur(36px)",
-          WebkitBackdropFilter: "blur(36px)",
-          boxShadow: "0 8px 48px rgba(0,0,0,0.6), 0 0 0 1px rgba(109,40,217,0.12), 0 0 70px rgba(109,40,217,0.15)",
+          background: "linear-gradient(160deg, rgba(12,5,22,0.45) 0%, rgba(10,5,18,0.45) 100%)",
+          border: "1px solid rgba(139,92,246,0.3)",
+          backdropFilter: "blur(40px)",
+          WebkitBackdropFilter: "blur(40px)",
+          boxShadow: "0 8px 48px rgba(0,0,0,0.5), 0 0 0 1px rgba(109,40,217,0.1), 0 0 80px rgba(109,40,217,0.18)",
         }}
       >
-        {/* ── Resize handle — top-right ── */}
-        <button
+        {/* ── Resize handle — top-right corner ── */}
+        <div
           onMouseDown={handleResizeMouseDown}
-          className="absolute top-2 right-2 z-10 w-6 h-6 flex items-center justify-center rounded-md transition-colors hover:bg-white/10 cursor-ns-resize select-none"
-          style={{ color: "rgba(255,255,255,0.25)" }}
+          className="absolute top-0 right-0 z-10 w-8 h-8 flex items-end justify-start p-1.5 rounded-bl-xl rounded-tr-2xl select-none group"
+          style={{ cursor: "nwse-resize", color: "rgba(255,255,255,0.2)" }}
           title="Drag to resize"
         >
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-            <line x1="5" y1="19" x2="19" y2="5" />
-            <line x1="12" y1="5" x2="19" y2="5" />
-            <line x1="19" y1="12" x2="19" y2="5" />
+          {/* 3-dot diagonal resize dots */}
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" className="group-hover:text-white/50 transition-colors">
+            <circle cx="12" cy="2" r="1.5" />
+            <circle cx="7"  cy="7" r="1.5" />
+            <circle cx="12" cy="7" r="1.5" />
+            <circle cx="2"  cy="12" r="1.5" />
+            <circle cx="7"  cy="12" r="1.5" />
+            <circle cx="12" cy="12" r="1.5" />
           </svg>
-        </button>
+        </div>
 
         {/* ── Text input ── */}
-        <div className="px-4 pt-4 pb-2">
+        <div className="px-5 pt-5 pb-2">
           <textarea
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
@@ -279,13 +297,13 @@ export default function GenerateForm({ externalPrompt }: { externalPrompt?: stri
             placeholder="Describe your music visual..."
             className="w-full bg-transparent text-white placeholder-zinc-600 text-sm outline-none resize-none leading-relaxed"
             maxLength={500}
-            style={{ height: `${barHeight}px`, minHeight: `${MIN_BAR_HEIGHT}px` }}
+            style={{ height: `${barHeight}px`, minHeight: `${MIN_H}px` }}
           />
         </div>
 
         {/* Error message */}
         {error && (
-          <p className="text-red-400/80 text-xs px-4 pb-2 flex items-center gap-1.5">
+          <p className="text-red-400/80 text-xs px-5 pb-2 flex items-center gap-1.5">
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <circle cx="12" cy="12" r="10" />
               <line x1="12" y1="8" x2="12" y2="12" />
@@ -297,7 +315,7 @@ export default function GenerateForm({ externalPrompt }: { externalPrompt?: stri
 
         {/* ── Bottom toolbar ── */}
         <div
-          className="flex items-center gap-1.5 px-3 py-2"
+          className="flex items-center gap-1.5 px-4 py-2.5"
           style={{ borderTop: "1px solid rgba(139,92,246,0.15)" }}
         >
           {/* Upload image button */}
@@ -386,15 +404,7 @@ export default function GenerateForm({ externalPrompt }: { externalPrompt?: stri
             }}
             title="Generate"
           >
-            <svg
-              width="11"
-              height="11"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-            >
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
               <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
             </svg>
             Generate
