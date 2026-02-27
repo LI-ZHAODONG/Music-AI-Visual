@@ -6,12 +6,25 @@ datasource db {
   provider = "postgresql"
 }
 
-model Video {
+model Folder {
   id        String   @id @default(cuid())
-  videoUrl  String
-  prompt    String
+  name      String
   sessionId String
   createdAt DateTime @default(now())
+  videos    Video[]
+
+  @@index([sessionId])
+}
+
+model Video {
+  id         String   @id @default(cuid())
+  videoUrl   String
+  prompt     String
+  sessionId  String
+  folderId   String?
+  isFavorite Boolean  @default(false)
+  folder     Folder?  @relation(fields: [folderId], references: [id])
+  createdAt  DateTime @default(now())
 
   @@index([sessionId, createdAt(sort: Desc)])
 }

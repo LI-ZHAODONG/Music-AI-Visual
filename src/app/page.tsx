@@ -1,5 +1,9 @@
+"use client";
+
+import { useState } from "react";
 import Navbar from "@/components/Navbar";
 import GenerateForm from "@/components/GenerateForm";
+import LibraryView from "@/components/LibraryView";
 
 /* ─────────────────────────────────────────────────────────
    Masonry tile data — varied heights simulate real AI content
@@ -44,6 +48,8 @@ type Tile = {
   badge?: string;
   recreate?: boolean;
 };
+
+type Tab = "inspiration" | "library";
 
 /* ─────────────────────────────────────────────────────────
    Masonry tile card
@@ -136,6 +142,8 @@ function MasonryTile({ tile }: { tile: Tile }) {
 ───────────────────────────────────────────────────────── */
 
 export default function Home() {
+  const [tab, setTab] = useState<Tab>("inspiration");
+
   return (
     <div
       className="min-h-screen overflow-x-hidden"
@@ -143,23 +151,66 @@ export default function Home() {
     >
       <Navbar />
 
-      {/* ── Masonry grid ── */}
+      {/* ── Tab bar — fixed just below navbar ── */}
       <div
-        className="pt-14"
-        style={{ paddingBottom: "200px" }}
+        className="fixed left-0 right-0 z-40 flex items-center px-5"
+        style={{
+          top: "56px",
+          height: "44px",
+          background: "rgba(17,17,17,0.96)",
+          backdropFilter: "blur(20px)",
+          WebkitBackdropFilter: "blur(20px)",
+          borderBottom: "1px solid rgba(255,255,255,0.07)",
+        }}
       >
         <div
-          style={{
-            columnCount: 5,
-            columnGap: "4px",
-            padding: "4px",
-          }}
-          className="masonry-grid"
+          className="flex items-center gap-0.5 p-0.5 rounded-lg"
+          style={{ background: "rgba(255,255,255,0.06)" }}
         >
-          {TILES.map((tile, i) => (
-            <MasonryTile key={i} tile={tile} />
-          ))}
+          <button
+            onClick={() => setTab("inspiration")}
+            className="px-4 py-1.5 rounded-md text-sm font-medium transition-all duration-150"
+            style={{
+              background: tab === "inspiration" ? "rgba(255,255,255,0.14)" : "transparent",
+              color: tab === "inspiration" ? "white" : "rgba(255,255,255,0.45)",
+            }}
+          >
+            Inspiration
+          </button>
+          <button
+            onClick={() => setTab("library")}
+            className="px-4 py-1.5 rounded-md text-sm font-medium transition-all duration-150"
+            style={{
+              background: tab === "library" ? "rgba(255,255,255,0.14)" : "transparent",
+              color: tab === "library" ? "white" : "rgba(255,255,255,0.45)",
+            }}
+          >
+            Library
+          </button>
         </div>
+      </div>
+
+      {/* ── Content — offset for navbar (56px) + tab bar (44px) ── */}
+      <div
+        className="pt-[100px]"
+        style={{ paddingBottom: "200px" }}
+      >
+        {tab === "inspiration" ? (
+          <div
+            style={{
+              columnCount: 5,
+              columnGap: "4px",
+              padding: "4px",
+            }}
+            className="masonry-grid"
+          >
+            {TILES.map((tile, i) => (
+              <MasonryTile key={i} tile={tile} />
+            ))}
+          </div>
+        ) : (
+          <LibraryView />
+        )}
       </div>
 
       {/* ── Bottom fade overlay (behind the prompt bar) ── */}
