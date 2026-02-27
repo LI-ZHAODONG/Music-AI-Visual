@@ -20,102 +20,239 @@ type TileData = {
   duration?: string;
 };
 
+// Short-hand for the Google public video CDN
+const V = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample";
+
 const TILES: TileData[] = [
+  // 01 — Deep space spacecraft
   {
-    grad: "linear-gradient(170deg,#060d1c 0%,#0b1e3e 45%,#081426 70%,#050e1a 100%)",
+    grad: "linear-gradient(170deg,#060d1c 0%,#0b1e3e 45%,#050e1a 100%)",
     h: 340,
     badge: "Kling 3.0",
-    videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4",
-    prompt: "Cinematic outer space shot, epic scale, photographed on 35mm motion picture film. A spacecraft shaped exactly like a realistic NASA-style orbital shuttle — the entire surface made from glossy inflatable pool-float vinyl. Soft air-filled seams, heat-welded ridges, subtle stretch marks visible in the harsh sunlight of low Earth orbit.",
-    model: "Kling 3.0",
-    aspectRatio: "16:9",
-    duration: "8 sec",
+    videoUrl: `${V}/ForBiggerJoyrides.mp4`,
+    prompt: "Cinematic outer space shot, epic scale, 35mm motion picture film. A NASA-style orbital shuttle — entire surface made from glossy inflatable pool-float vinyl. Soft air-filled seams, heat-welded ridges, harsh sunlight of low Earth orbit.",
+    model: "Kling 3.0", aspectRatio: "16:9", duration: "8 sec",
   },
+  // 02 — Rainforest at dawn
   {
     grad: "linear-gradient(160deg,#0c1a05 0%,#1c3c0a 40%,#2d560e 70%,#1c3a0a 100%)",
     h: 460,
     badge: "Pika 2.2",
-    videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
-    prompt: "Lush jungle at dawn, golden light filtering through an ancient rainforest canopy. Exotic birds take flight in slow motion. Hyper-detailed foliage, shallow depth of field, 4K cinematic documentary style. National Geographic aesthetic.",
-    model: "Pika 2.2",
-    aspectRatio: "9:16",
-    duration: "5 sec",
+    videoUrl: `${V}/ForBiggerEscapes.mp4`,
+    prompt: "Lush jungle at dawn, golden light through ancient canopy. Exotic birds in slow motion. Hyper-detailed foliage, shallow depth of field, 4K cinematic documentary, National Geographic aesthetic.",
+    model: "Pika 2.2", aspectRatio: "9:16", duration: "5 sec",
   },
+  // 03 — Volcanic eruption macro
   {
     grad: "linear-gradient(150deg,#1c0e05 0%,#3e230a 50%,#5a3810 100%)",
     h: 210,
     badge: "Pika 2.2",
-    videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
-    prompt: "Volcanic eruption at golden hour. Molten lava rivers, ember particles drifting upward, extreme macro lens. Cinematic orange and red color grade, dramatic atmospheric haze, epic scale photography.",
-    model: "Pika 2.2",
-    aspectRatio: "1:1",
-    duration: "5 sec",
+    videoUrl: `${V}/ForBiggerBlazes.mp4`,
+    prompt: "Volcanic eruption at golden hour. Molten lava rivers, ember particles drifting upward, extreme macro lens, cinematic orange-red grade, dramatic atmospheric haze.",
+    model: "Pika 2.2", aspectRatio: "1:1", duration: "5 sec",
   },
+  // 04 — Neon flower macro (gradient only)
+  {
+    grad: "linear-gradient(135deg,#2c0622 0%,#7a1060 40%,#cc2e72 70%,#ff8ab0 100%)",
+    h: 185,
+    badge: "Runway Gen-3",
+    videoUrl: `${V}/ForBiggerFun.mp4`,
+    prompt: "Extreme macro of a neon-pink peony, petals unfurling in slow motion, dew drops catching studio light, black velvet background. Ultra HD, 120fps phantom camera.",
+    model: "Runway Gen-3", aspectRatio: "1:1", duration: "10 sec",
+  },
+  // 05 — Fire creature / lava
   {
     grad: "linear-gradient(160deg,#1c0606 0%,#4a1208 30%,#7c380a 60%,#3e2205 100%)",
     h: 220,
     badge: "Kling 3.0",
-    videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4",
-    prompt: "A mythical fire creature emerging from molten lava. Scales glowing deep orange and crimson, volcanic island at dusk, epic fantasy atmosphere. 8K render, dramatic rim lighting, cinematic lens flare.",
-    model: "Kling 3.0",
-    aspectRatio: "16:9",
-    duration: "8 sec",
+    videoUrl: `${V}/ForBiggerMeltdowns.mp4`,
+    prompt: "Mythical fire creature emerging from molten lava. Scales glowing deep orange and crimson, volcanic island at dusk. 8K render, dramatic rim lighting, cinematic lens flare.",
+    model: "Kling 3.0", aspectRatio: "16:9", duration: "8 sec",
   },
+  // 06 — Arctic tundra (gradient only)
   {
-    grad: "linear-gradient(160deg,#1a1a1a 0%,#262626 50%,#343434 100%)",
-    h: 170,
+    grad: "linear-gradient(160deg,#050d1a 0%,#0c2040 40%,#183060 70%,#0a1828 100%)",
+    h: 390,
   },
+  // 07 — Primate close-up
   {
     grad: "linear-gradient(160deg,#040d04 0%,#0c280c 30%,#184818 60%,#22601e 100%)",
-    h: 460,
+    h: 455,
     badge: "Pika 2.2",
-    videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4",
-    prompt: "A rare primate in its natural habitat. Misty rainforest, intimate close-up portrait, bokeh background with soft morning light streaming through the canopy. Ultra-detailed fur texture, contemplative expression. National Geographic style.",
-    model: "Pika 2.2",
-    aspectRatio: "9:16",
-    duration: "5 sec",
+    videoUrl: `${V}/ForBiggerFun.mp4`,
+    prompt: "Rare mountain gorilla in misty rainforest, intimate close-up portrait. Bokeh background, morning light through canopy. Ultra-detailed fur texture, National Geographic documentary style.",
+    model: "Pika 2.2", aspectRatio: "9:16", duration: "5 sec",
   },
+  // 08 — Cyberpunk portrait
   {
     grad: "linear-gradient(160deg,#060e1c 0%,#0a2238 50%,#0a3045 100%)",
     h: 230,
     badge: "Kling 3.0",
-    videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/SubaruOutbackOnStreetAndDirt.mp4",
-    prompt: "Cyberpunk portrait, face lit by neon signs, rain-soaked street reflection below. Teal and magenta color grading, sharp cinematic frame. Ultra high detail, 4K resolution, blade runner atmosphere.",
-    model: "Kling 3.0",
-    aspectRatio: "9:16",
-    duration: "8 sec",
+    videoUrl: `${V}/SubaruOutbackOnStreetAndDirt.mp4`,
+    prompt: "Cyberpunk portrait, face bathed in neon light, rain-soaked street reflection below. Teal and magenta grading, sharp cinematic frame, blade runner atmosphere.",
+    model: "Kling 3.0", aspectRatio: "9:16", duration: "8 sec",
   },
+  // 09 — Desert rally at sunset
+  {
+    grad: "linear-gradient(160deg,#1c0900 0%,#3c1a00 30%,#602e00 60%,#804400 100%)",
+    h: 195,
+    badge: "Runway Gen-3",
+    videoUrl: `${V}/WeAreGoingOnBullrun.mp4`,
+    prompt: "Desert rally car kicking up red dust at golden hour. Wide low-angle shot, dust particles catching backlight, dramatic shadow play, action photography aesthetic.",
+    model: "Runway Gen-3", aspectRatio: "16:9", duration: "8 sec",
+  },
+  // 10 — Bioluminescent ocean (gradient only)
+  {
+    grad: "linear-gradient(160deg,#020814 0%,#041828 40%,#063050 70%,#041020 100%)",
+    h: 300,
+  },
+  // 11 — Urban night drive
+  {
+    grad: "linear-gradient(160deg,#0a080e 0%,#181028 40%,#241840 100%)",
+    h: 215,
+    badge: "Pika 2.2",
+    videoUrl: `${V}/WhatCarCanDo.mp4`,
+    prompt: "Midnight city time-lapse, light trails of cars weaving through downtown. Overhead drone shot, neon reflections on wet asphalt, cinematic color grade.",
+    model: "Pika 2.2", aspectRatio: "16:9", duration: "5 sec",
+  },
+  // 12 — Sci-fi laboratory
+  {
+    grad: "linear-gradient(160deg,#04100e 0%,#062820 40%,#0a4030 70%,#062818 100%)",
+    h: 260,
+    badge: "Sora",
+    videoUrl: `${V}/TearsOfSteel.mp4`,
+    prompt: "Futuristic laboratory, bioluminescent organisms suspended in glass tanks. Scientist silhouette moving through electric-blue light, holographic data projections, hyper-detailed environment.",
+    model: "Sora", aspectRatio: "21:9", duration: "10 sec",
+  },
+  // 13 — Cherry blossom (gradient only)
+  {
+    grad: "linear-gradient(160deg,#1a0610 0%,#3a1028 40%,#6a2050 70%,#8c3060 100%)",
+    h: 175,
+  },
+  // 14 — VW GTI mountain pass
+  {
+    grad: "linear-gradient(160deg,#141410 0%,#282818 40%,#3c3820 100%)",
+    h: 200,
+    badge: "Runway Gen-3",
+    videoUrl: `${V}/VolkswagenGTIReview.mp4`,
+    prompt: "Sports car on mountain hairpin switchbacks, late afternoon golden light. Low camera angle, tire squeal, motion blur on wheels, cinematic car commercial aesthetic.",
+    model: "Runway Gen-3", aspectRatio: "16:9", duration: "8 sec",
+  },
+  // 15 — Cosmic cat mosaic (gradient only)
   {
     grad: "linear-gradient(160deg,#12061c 0%,#2c0e3e 50%,#481560 100%)",
     h: 280,
   },
+  // 16 — Storm lightning (gradient only)
   {
-    grad: "linear-gradient(160deg,#1c0900 0%,#3c1a00 30%,#602e00 60%,#804400 100%)",
+    grad: "linear-gradient(170deg,#08080c 0%,#101018 30%,#181822 60%,#0c0c14 100%)",
+    h: 350,
+  },
+  // 17 — Forest adventure
+  {
+    grad: "linear-gradient(160deg,#060e06 0%,#0e1e0c 40%,#162a14 70%,#0c180a 100%)",
+    h: 240,
+    badge: "Pika 2.2",
+    videoUrl: `${V}/ForBiggerEscapes.mp4`,
+    prompt: "Ancient redwood forest at twilight, bioluminescent mushrooms glowing below massive trunks. God rays descending from canopy, ethereal mist drifting between trees.",
+    model: "Pika 2.2", aspectRatio: "9:16", duration: "5 sec",
+  },
+  // 18 — Abstract paint pour
+  {
+    grad: "linear-gradient(135deg,#0e0418 0%,#220c40 40%,#3a1468 70%,#180630 100%)",
     h: 195,
+    badge: "Kling 3.0",
+    videoUrl: `${V}/ForBiggerJoyrides.mp4`,
+    prompt: "Abstract paint pour in zero gravity, liquid pigments spiraling in deep purple and electric blue. Macro lens, 240fps slow motion, metallic interference colors.",
+    model: "Kling 3.0", aspectRatio: "1:1", duration: "8 sec",
   },
-  {
-    grad: "linear-gradient(160deg,#2c0622 0%,#6a1050 40%,#cc2e72 70%,#ff6a9a 100%)",
-    h: 215,
-  },
-  {
-    grad: "linear-gradient(160deg,#040620 0%,#0c0e50 50%,#20227a 100%)",
-    h: 250,
-  },
-  {
-    grad: "linear-gradient(160deg,#1c0606 0%,#4a1010 50%,#6e2820 100%)",
-    h: 200,
-  },
-  {
-    grad: "linear-gradient(160deg,#040e0e 0%,#0c2c2c 50%,#145050 100%)",
-    h: 310,
-  },
-  {
-    grad: "linear-gradient(160deg,#14140a 0%,#2c2a14 50%,#403c1e 100%)",
-    h: 190,
-  },
+  // 19 — Velvet rose portrait (gradient only)
   {
     grad: "linear-gradient(160deg,#1c0512 0%,#4a1030 50%,#701a42 100%)",
     h: 270,
+  },
+  // 20 — Himalayan mountain sunrise
+  {
+    grad: "linear-gradient(160deg,#14101c 0%,#281c30 40%,#3c2840 70%,#281820 100%)",
+    h: 310,
+    badge: "Sora",
+    videoUrl: `${V}/SubaruOutbackOnStreetAndDirt.mp4`,
+    prompt: "Time-lapse of Himalayan peak at sunrise. Clouds rolling below the summit in fast motion, golden alpenglow on snow, prayer flags fluttering, epic panoramic view.",
+    model: "Sora", aspectRatio: "21:9", duration: "10 sec",
+  },
+  // 21 — Ocean wave underwater
+  {
+    grad: "linear-gradient(160deg,#020c18 0%,#041c34 40%,#063050 70%,#021020 100%)",
+    h: 210,
+    badge: "Runway Gen-3",
+    videoUrl: `${V}/ForBiggerBlazes.mp4`,
+    prompt: "Underwater perspective looking up through a massive breaking wave. Sunlight refracting through cascading water, foam and bubbles in slow motion, Caribbean turquoise.",
+    model: "Runway Gen-3", aspectRatio: "16:9", duration: "8 sec",
+  },
+  // 22 — Night festival lights
+  {
+    grad: "linear-gradient(160deg,#100818 0%,#201030 40%,#301848 70%,#180c28 100%)",
+    h: 230,
+    badge: "Pika 2.2",
+    videoUrl: `${V}/WeAreGoingOnBullrun.mp4`,
+    prompt: "Music festival at night, crowd from aerial drone. Thousands of phone lights swaying, laser beams cutting through fog, main stage pyrotechnics, euphoric atmosphere.",
+    model: "Pika 2.2", aspectRatio: "16:9", duration: "5 sec",
+  },
+  // 23 — Golden rolling hills (gradient only)
+  {
+    grad: "linear-gradient(160deg,#1c1404 0%,#382808 40%,#503c10 70%,#382808 100%)",
+    h: 185,
+  },
+  // 24 — Robot / android portrait
+  {
+    grad: "linear-gradient(160deg,#0c0c0e 0%,#141418 40%,#1c1c22 70%,#101012 100%)",
+    h: 290,
+    badge: "Kling 3.0",
+    videoUrl: `${V}/TearsOfSteel.mp4`,
+    prompt: "Android face in ultra-close-up, synthetic skin texture revealing metallic substructure beneath. Eyes slowly opening, pupils dilating, hyper-realistic CGI, warm studio lighting.",
+    model: "Kling 3.0", aspectRatio: "9:16", duration: "8 sec",
+  },
+  // 25 — Neon jellyfish (gradient only)
+  {
+    grad: "linear-gradient(160deg,#04060e 0%,#080c20 40%,#0c1238 70%,#060a1c 100%)",
+    h: 250,
+  },
+  // 26 — Autumn forest walk
+  {
+    grad: "linear-gradient(160deg,#180c04 0%,#301808 40%,#482810 70%,#301808 100%)",
+    h: 220,
+    badge: "Pika 2.2",
+    videoUrl: `${V}/ForBiggerMeltdowns.mp4`,
+    prompt: "First-person walk through a Japanese maple forest in peak autumn color. Camera drifts at eye level, leaves falling in slow motion, warm orange and crimson canopy above.",
+    model: "Pika 2.2", aspectRatio: "9:16", duration: "5 sec",
+  },
+  // 27 — Monochrome architecture (gradient only)
+  {
+    grad: "linear-gradient(160deg,#0c0c0c 0%,#141414 40%,#1c1c1c 70%,#101010 100%)",
+    h: 175,
+  },
+  // 28 — Galactic core time-lapse
+  {
+    grad: "linear-gradient(160deg,#06040e 0%,#0e0820 40%,#180c38 70%,#0c0618 100%)",
+    h: 400,
+    badge: "Sora",
+    videoUrl: `${V}/WhatCarCanDo.mp4`,
+    prompt: "Time-lapse of Milky Way galactic core rising over a dark desert, ultra-wide 14mm lens, star trails arcing overhead, distant mountain silhouette, astrophotography color grade.",
+    model: "Sora", aspectRatio: "21:9", duration: "10 sec",
+  },
+  // 29 — Crystal cave (gradient only)
+  {
+    grad: "linear-gradient(160deg,#040e14 0%,#082030 40%,#0c3048 70%,#061828 100%)",
+    h: 230,
+  },
+  // 30 — Hypercar track attack
+  {
+    grad: "linear-gradient(160deg,#100808 0%,#200c0c 40%,#301010 70%,#180808 100%)",
+    h: 195,
+    badge: "Runway Gen-3",
+    videoUrl: `${V}/VolkswagenGTIReview.mp4`,
+    prompt: "Hypercar on a wet race track at night, headlights cutting through rain, reflections of pit lane lights on tarmac. Low angle tracking shot, motion blur wheels, cinematic racing film.",
+    model: "Runway Gen-3", aspectRatio: "16:9", duration: "8 sec",
   },
 ];
 
