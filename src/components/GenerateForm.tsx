@@ -39,7 +39,7 @@ export default function GenerateForm({ externalPrompt }: { externalPrompt?: stri
 
   const handleResizeMouseDown = useCallback((e: React.MouseEvent) => {
     e.preventDefault();
-    const renderedW = containerRef.current?.offsetWidth ?? 900;
+    const renderedW = containerRef.current?.offsetWidth ?? 1100;
     dragStart.current = {
       x: e.clientX,
       y: e.clientY,
@@ -50,8 +50,8 @@ export default function GenerateForm({ externalPrompt }: { externalPrompt?: stri
     const onMove = (ev: MouseEvent) => {
       const dx = ev.clientX - dragStart.current.x;
       const dy = dragStart.current.y - ev.clientY; // drag up = positive = taller
-      // Width: right blocked at initial, left shrinks
-      setBarWidth(Math.min(dragStart.current.maxW, Math.max(320, dragStart.current.startW + dx)));
+      // Width: right = wider (free), left = blocked at 1100px minimum
+      setBarWidth(Math.max(1100, dragStart.current.startW + dx));
       // Height: free both ways (up = taller, down = shorter)
       setBarHeight(Math.min(400, Math.max(60, dragStart.current.startH + dy)));
     };
@@ -245,7 +245,7 @@ export default function GenerateForm({ externalPrompt }: { externalPrompt?: stri
 
   /* ── Idle / Error — floating prompt bar ── */
   return (
-    <div className="w-full" style={{ maxWidth: barWidth ? `${barWidth}px` : "900px" }}>
+    <div className="w-full" style={{ maxWidth: barWidth ? `${barWidth}px` : "1100px" }}>
       <div
         ref={containerRef}
         className="rounded-2xl overflow-hidden relative"
